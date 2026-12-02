@@ -6,7 +6,7 @@
 <br/>
 <br/>
 
-<h3 align='center'>Keel</h3>
+<h3 align='center'>keel</h3>
 <p align='center'>
   Separating AI Intelligence from Operational Authority
 </p>
