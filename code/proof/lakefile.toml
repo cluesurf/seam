@@ -1,7 +1,7 @@
-name = "keel-proof"
+name = "seam"
 version = "0.1.0"
 keywords = ["security", "capabilities", "verification"]
-defaultTargets = ["Keel"]
+defaultTargets = ["Seam"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -9,5 +9,5 @@ autoImplicit = false
 relaxedAutoImplicit = false
 
 [[lean_lib]]
-name = "Keel"
-roots = ["Keel"]
+name = "Seam"
+roots = ["Seam"]

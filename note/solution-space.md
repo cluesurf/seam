@@ -23,19 +23,19 @@ Every candidate across the layers below is scored against six structural questio
 | **Private lab containment ("responsible scaling")** | Moderate internally, zero on rivals | Very low (commercial + state pressure) | Low short-term, leaks over time | Extreme (singleton monopoly) | High for the lab | Economic incentive to share disappears once automation matures |
 | **Unrestricted open-weight maximalism** | High (easy to release) | Very high | High on offense-dominant bio/cyber | Low on weights, still high on fabs/energy | High | Irreversible release of narrow catastrophic capabilities with no recall |
 | **International single regulator (IAEA-for-AI)** | Low without superpower treaty | Low (veto gridlock or superpower capture) | Moderate | High (centralized licensing choke point) | Low (years to ratify) | Geopolitical deadlock or global licensing monopoly |
-| **Defensive acceleration + technological sovereignty (Keel baseline)** | High on defender boundaries, partial on attacker hardware | High (exit + separated roles + open specs) | Managed via target defense + physical screening + narrow R4/R5 thresholds | Low across all 5 axes | High (each component useful on Day 1) | Coordination overhead; open-weight vs bio/cyber boundary remains hard |
+| **Defensive acceleration + technological sovereignty (Seam baseline)** | High on defender boundaries, partial on attacker hardware | High (exit + separated roles + open specs) | Managed via target defense + physical screening + narrow R4/R5 thresholds | Low across all 5 axes | High (each component useful on Day 1) | Coordination overhead; open-weight vs bio/cyber boundary remains hard |
 
 ---
 
 ## 2. Agent Safety and Execution Control
 
-| Candidate | Mechanism | Where it works | Where it breaks | Status in Keel |
+| Candidate | Mechanism | Where it works | Where it breaks | Status in Seam |
 | --- | --- | --- | --- | --- |
 | **RLHF / Constitutional alignment alone** | Train model weights to refuse harmful actions | Default benign consumer UX | Fails against fine-tuning, jailbreaks, prompt injection, or unrestricted local models | Useful inner layer, never trusted as a security boundary |
 | **Prompt-level guardrails / LLM judges** | Second model inspects prompts/outputs | Catching obvious toxic text or policy drift | Vulnerable to adversarial prompts and latency/cost overhead; probabilistic, not deterministic | Optional advisory signal only |
 | **Coarse RBAC / static API keys** | Assign broad roles (`admin`, `developer`) to agents | Simple enterprise setups | Massive blast radius; subagents inherit full parent keys; no atomic budget control | Replaced by attenuated capabilities |
-| **OS / microVM sandboxing alone (Docker, Firecracker, gVisor)** | Isolate filesystem, syscalls, and memory | Containing local code execution | Does not govern *authorized* API calls, spending budgets, delegation trees, or parameter-bound approvals | Essential Layer 4 execution substrate underneath Keel |
-| **Capability-bounded external gateway + formal proofs (Keel)** | Signed single-task permits, subagent attenuation, atomic budget ledger, param-bound approvals, Lean 4 invariants, hash-chained receipts | Every defender-owned machine, repo, API, and workflow | Does not run on an attacker's private GPU cluster; relies on underlying OS/hardware integrity | **Flagship MVP (`code/` + `code/proof/`)** |
+| **OS / microVM sandboxing alone (Docker, Firecracker, gVisor)** | Isolate filesystem, syscalls, and memory | Containing local code execution | Does not govern *authorized* API calls, spending budgets, delegation trees, or parameter-bound approvals | Essential Layer 4 execution substrate underneath Seam |
+| **Capability-bounded external gateway + formal proofs (Seam)** | Signed single-task permits, subagent attenuation, atomic budget ledger, param-bound approvals, Lean 4 invariants, hash-chained receipts | Every defender-owned machine, repo, API, and workflow | Does not run on an attacker's private GPU cluster; relies on underlying OS/hardware integrity | **Flagship MVP (`code/` + `code/proof/`)** |
 | **Hardware-enforced enclaves & capability CPUs (CHERI, TEEs)** | Memory/capability bounds enforced in silicon | Closing OS/runtime bypasses | Long hardware adoption cycle; side-channel vulnerabilities in current TEEs | Downstream hardening target (`V7–V8`) |
 
 ---
@@ -85,7 +85,7 @@ Every candidate across the layers below is scored against six structural questio
 | **Unit + property + fuzz testing** | Low | Catches common regressions and edge cases | Cannot prove absence of rare state-machine bugs | Every component (baseline `V1–V2`) |
 | **Static type systems + memory-safe languages (Rust, Term)** | Low–moderate | Eliminates whole classes of memory and type errors | Does not prove domain invariants (like budget conservation) | Runtime engines and proxies (`V2–V3`) |
 | **Model checking (TLA+, Alloy)** | Moderate | Exhaustively checks bounded concurrency and protocol races | State-space explosion; model can drift from code | Distributed protocols and concurrent ledgers (`V4`) |
-| **Interactive theorem proving (Lean 4, Rocq/Coq) + zero-axiom audit** | Moderate–high | Machine-checked mathematical proof over unbounded states | Model-to-code gap unless paired with differential testing or extraction | Small critical security kernels like Keel (`V5–V6`) |
+| **Interactive theorem proving (Lean 4, Rocq/Coq) + zero-axiom audit** | Moderate–high | Machine-checked mathematical proof over unbounded states | Model-to-code gap unless paired with differential testing or extraction | Small critical security kernels like Seam (`V5–V6`) |
 | **Verified microkernels & compilers (seL4, CompCert)** | Very high | End-to-end binary-level assurance | High engineering cost; narrow hardware support | Critical infrastructure, grids, medical, avionics (`V7–V8`) |
 
 ---

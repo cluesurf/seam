@@ -1,4 +1,4 @@
-# Keel Architecture Library
+# Seam Architecture Library
 
 A complete open-source reference architecture for separating AI intelligence from operational authority, hardening defensive infrastructure, and distributing technological power without creating a single point of capture.
 
@@ -33,7 +33,7 @@ A complete open-source reference architecture for separating AI intelligence fro
 - [07-physical-production.md](07-physical-production.md): Industrial knowledge graph, fab and energy bottlenecks, five-scale modular manufacturing
 
 ### Security and Formal Assurance
-- [08-agent-security.md](08-agent-security.md): Flagship five-layer Keel architecture, capability attenuation, atomic budgets, approval fatigue fixes
+- [08-agent-security.md](08-agent-security.md): Flagship five-layer Seam architecture, capability attenuation, atomic budgets, approval fatigue fixes
 - [09-immune-system.md](09-immune-system.md): Ten-layer distributed defense, detection vs enforcement separation, anti-autoimmune invariants
 - [10-frontier-safety.md](10-frontier-safety.md): Tool decomposition, gated self-modification, release thresholds, honest containment limits
 - [11-formal-assurance.md](11-formal-assurance.md): Full-chain V0–V8 verification, zero-axiom proof audits, differential testing, Open Assurance Registry

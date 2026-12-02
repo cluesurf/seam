@@ -164,7 +164,7 @@ Without shared protocols, independent cooperatives degenerate into fragmented mi
 | 7. Application Interface   Inference, batch, eval, simulation API |
 | 6. Workload Spec           OCI digest, hardware bounds, policy    |
 | 5. Resource Discovery      Signed provider manifests and health   |
-| 4. Identity & Auth         SPIFFE workload IDs, Keel permits      |
+| 4. Identity & Auth         SPIFFE workload IDs, Seam permits      |
 | 3. Execution Adapters      Slurm / Kubernetes / local runtime     |
 | 2. Metering & Settlement   Cryptographic usage logs, billing      |
 | 1. Sovereign Operator      Independent hardware, keys, exit right |

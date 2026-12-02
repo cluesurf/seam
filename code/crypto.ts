@@ -17,9 +17,9 @@ import type {
   UnsignedEvidencePayload,
 } from './types.ts'
 
-const GRANT_DOMAIN_PREFIX = 'keel:grant:v0.1\n'
-const APPROVAL_DOMAIN_PREFIX = 'keel:approval:v0.1\n'
-const RECEIPT_DOMAIN_PREFIX = 'keel:receipt:v0.1\n'
+const GRANT_DOMAIN_PREFIX = 'seam:grant:v0.1\n'
+const APPROVAL_DOMAIN_PREFIX = 'seam:approval:v0.1\n'
+const RECEIPT_DOMAIN_PREFIX = 'seam:receipt:v0.1\n'
 
 export function newUuidV4(): string {
   return randomUUID()

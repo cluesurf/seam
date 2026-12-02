@@ -3,7 +3,7 @@ import { createInterface, type Interface as ReadlineInterface } from 'node:readl
 import type { Readable, Writable } from 'node:stream'
 import { fileURLToPath } from 'node:url'
 import { digestParams } from './crypto.ts'
-import type { KeelGateway, PreparedAction } from './gateway.ts'
+import type { SeamGateway, PreparedAction } from './gateway.ts'
 import type { ApprovalToken, ResourceMap } from './types.ts'
 
 type JsonRpcId = string | number | null
@@ -54,7 +54,7 @@ const FORBIDDEN_RESOURCE_ALIAS_KEYS = new Set<string>([
 ])
 
 export type McpProxyOptions = {
-  gateway: KeelGateway
+  gateway: SeamGateway
   grantId: string
   command?: string
   args?: string[]
@@ -159,7 +159,7 @@ function normalizeResourceUri(rawUri: string): string {
 }
 
 export class McpStdioProxy {
-  private gateway: KeelGateway
+  private gateway: SeamGateway
   private grantId: string
   private child: ChildProcess | null
   private clientInput: Readable
@@ -319,7 +319,7 @@ export class McpStdioProxy {
         this.sendClientError(
           message.id,
           -32601,
-          `Method not allowed by Keel MCP boundary: ${message.method}`,
+          `Method not allowed by Seam MCP boundary: ${message.method}`,
         )
       }
       return
@@ -374,7 +374,7 @@ export class McpStdioProxy {
     idKey: string | null,
   ): void {
     const params = isPlainObject(message.params) ? message.params : {}
-    const { _keel_approval: rawApproval, ...cleanParams } = params
+    const { _seam_approval: rawApproval, ...cleanParams } = params
     const approval =
       rawApproval && isPlainObject(rawApproval)
         ? (rawApproval as unknown as ApprovalToken)
@@ -413,7 +413,7 @@ export class McpStdioProxy {
         this.sendClientError(
           message.id,
           -32001,
-          `Keel authorization denied: ${prepared.reason_detail}`,
+          `Seam authorization denied: ${prepared.reason_detail}`,
           {
             reason_code: prepared.reason_code,
             receipt_id: prepared.receipt?.receipt_id ?? null,
@@ -446,7 +446,7 @@ export class McpStdioProxy {
     idKey: string | null,
   ): void {
     const params = isPlainObject(message.params) ? message.params : {}
-    const { _keel_approval: rawApproval, ...cleanParams } = params
+    const { _seam_approval: rawApproval, ...cleanParams } = params
     const approval =
       rawApproval && isPlainObject(rawApproval)
         ? (rawApproval as unknown as ApprovalToken)
@@ -473,7 +473,7 @@ export class McpStdioProxy {
         this.sendClientError(
           message.id,
           -32001,
-          `Keel authorization denied: ${extracted.error ?? 'invalid resource argument'}`,
+          `Seam authorization denied: ${extracted.error ?? 'invalid resource argument'}`,
           { reason_code: 'invalid_params' },
         )
       }
@@ -501,7 +501,7 @@ export class McpStdioProxy {
         this.sendClientError(
           message.id,
           -32001,
-          `Keel authorization denied: ${prepared.reason_detail}`,
+          `Seam authorization denied: ${prepared.reason_detail}`,
           {
             reason_code: prepared.reason_code,
             receipt_id: prepared.receipt?.receipt_id ?? null,
@@ -540,7 +540,7 @@ export class McpStdioProxy {
     const toolName = typeof params.name === 'string' ? params.name : ''
     const rawArgs = isPlainObject(params.arguments) ? params.arguments : {}
 
-    const { _keel_approval: rawApproval, ...cleanArgs } = rawArgs
+    const { _seam_approval: rawApproval, ...cleanArgs } = rawArgs
     const approval =
       rawApproval && isPlainObject(rawApproval)
         ? (rawApproval as unknown as ApprovalToken)
@@ -552,7 +552,7 @@ export class McpStdioProxy {
         this.sendClientError(
           message.id,
           -32001,
-          `Keel authorization denied: ${extracted.error ?? 'invalid resource argument'}`,
+          `Seam authorization denied: ${extracted.error ?? 'invalid resource argument'}`,
           { reason_code: 'invalid_params' },
         )
       }
@@ -576,7 +576,7 @@ export class McpStdioProxy {
         this.sendClientError(
           message.id,
           -32001,
-          `Keel authorization denied: ${prepared.reason_detail}`,
+          `Seam authorization denied: ${prepared.reason_detail}`,
           {
             reason_code: prepared.reason_code,
             receipt_id: prepared.receipt?.receipt_id ?? null,
@@ -643,7 +643,7 @@ export class McpStdioProxy {
           id: message.id,
           error: {
             code: -32601,
-            message: `Keel MCP boundary blocked server-initiated request: ${message.method}`,
+            message: `Seam MCP boundary blocked server-initiated request: ${message.method}`,
           },
         })
         return
@@ -673,7 +673,7 @@ export class McpStdioProxy {
             this.sendClientError(
               message.id,
               -32001,
-              `Keel MCP boundary detected tools/list schema digest mismatch (expected ${this.pinnedToolsDigest}, got ${actualDigest})`,
+              `Seam MCP boundary detected tools/list schema digest mismatch (expected ${this.pinnedToolsDigest}, got ${actualDigest})`,
               {
                 reason_code: 'schema_tamper_detected',
                 expected_digest: this.pinnedToolsDigest,

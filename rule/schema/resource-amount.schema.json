@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://cluesurf.github.io/keel/rule/schema/resource-amount.schema.json",
+  "$id": "https://cluesurf.github.io/seam/rule/schema/resource-amount.schema.json",
   "title": "ResourceAmount",
-  "description": "An exact non-negative integer quantity of a named resource unit in Keel's atomic budget ledger.",
+  "description": "An exact non-negative integer quantity of a named resource unit in Seam's atomic budget ledger.",
   "type": "object",
   "additionalProperties": false,
   "required": ["unit", "amount"],

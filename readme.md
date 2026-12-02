@@ -6,7 +6,7 @@
 <br/>
 <br/>
 
-<h3 align='center'>keel</h3>
+<h3 align='center'>seam</h3>
 <p align='center'>
   Separating AI Intelligence from Operational Authority
 </p>
@@ -14,7 +14,7 @@
 <br/>
 <br/>
 
-An open architecture, formal specification, and zero-dependency TypeScript + Lean 4 reference implementation for capability-bounded AI execution and technological sovereignty.
+An open architecture, formal specification, and TypeScript + Lean 4 reference implementation for capability-bounded AI execution and technological sovereignty.
 
 - **Architecture library:** [`note/readme.md`](note/readme.md) ·
   [Overview](note/overview.md) ·
@@ -34,11 +34,11 @@ Most AI safety proposals collapse into two fragile poles:
 - **Private lab containment.** A few organizations hold back the strongest models from the public while running them internally. As automated labor matures, economic leverage concentrates in those labs and the incentive to share diminishes.
 - **Global pause or freeze.** Rival nations and companies face overwhelming incentives to keep training models in private as chips and algorithms grow more efficient every year. Broad freezes also slow defensive software while entrenching incumbents through regulatory capture.
 
-Both poles treat **who possesses intelligence** as the primary control variable. Keel treats **operational authority, independent verification, distributed ownership, and defensive infrastructure** as the real engineering surface.
+Both poles treat **who possesses intelligence** as the primary control variable. Seam treats **operational authority, independent verification, distributed ownership, and defensive infrastructure** as the real engineering surface.
 
 ## The Architecture at a Glance
 
-Safety trained into model weights breaks the moment someone runs an unrestricted model or delegates tasks across subagents. Keel moves enforcement outside the model across five separated roles:
+Safety trained into model weights breaks the moment someone runs an unrestricted model or delegates tasks across subagents. Seam moves enforcement outside the model across five separated roles:
 
 ```text
 [1. Intelligence]   proposes tool calls (holds zero keys, zero direct syscalls)
@@ -68,11 +68,11 @@ Solving intelligence access alone (such as local open models) still leaves four 
 
 ## Hard Engineering Gaps Fixed Here
 
-Rather than repeating wishful decentralization slogans, Keel diagnoses and fixes ten real failure modes up front (full audit in [`note/gaps-and-fixes.md`](note/gaps-and-fixes.md)):
+Rather than repeating wishful decentralization slogans, Seam diagnoses and fixes ten real failure modes up front (full audit in [`note/gaps-and-fixes.md`](note/gaps-and-fixes.md)):
 
-| Where naive proposals break | Structural fix in Keel |
+| Where naive proposals break | Structural fix in Seam |
 | --- | --- |
-| **Attacker hardware vs defender machines:** an attacker on private GPUs never installs your sandbox | Split defense cleanly: Keel gateways protect defender machines and accounts, while external adversaries are countered by faster vulnerability patching, formal verification of target software, and physical supply-chain screening (such as DNA synthesis screening) |
+| **Attacker hardware vs defender machines:** an attacker on private GPUs never installs your sandbox | Split defense cleanly: Seam gateways protect defender machines and accounts, while external adversaries are countered by faster vulnerability patching, formal verification of target software, and physical supply-chain screening (such as DNA synthesis screening) |
 | **Open-weight irreversibility:** public weights cannot be recalled if dual-use uplift is dangerous | Keep general intelligence open while applying an explicit offense-vs-defense threshold, physical bottlenecks, and multi-operator stewardship for verified extreme bio/cyber uplift |
 | **Spec-to-code drift and AI proof smuggling:** a model proof can diverge from code or hide an unchecked axiom | Automated `#print axioms` audit banning `sorryAx` and custom axioms, plus differential conformance traces testing the Lean 4 model directly against the TypeScript gateway |
 | **Human approval fatigue:** fifty popups a day turn into blind clicking and prompt-injected sign-offs | Silent allowlists for narrow reversible work; parameter-hash-bound, gateway-rendered approval prompts only on irreversible boundary crossings |
@@ -81,10 +81,10 @@ Rather than repeating wishful decentralization slogans, Keel diagnoses and fixes
 
 ## 5-Second Quick Start
 
-Run the zero-dependency TypeScript test suite and adversarial vector checks directly on Node 22+ with zero package installs:
+Run the TypeScript test suite and adversarial vector checks directly on Node 22+:
 
 ```sh
-git clone https://github.com/cluesurf/keel.git && cd keel
+git clone https://github.com/cluesurf/seam.git && cd seam
 node --experimental-strip-types test/run.ts
 ```
 
@@ -134,7 +134,7 @@ Every chapter documents concrete schemas, mechanisms, failure scenarios, and exp
 | [05 Distributed Compute](note/05-distributed-compute.md) | Five physical scales, inference vs pretraining reality, cooperative compute federation |
 | [06 Economic Ownership](note/06-economic-ownership.md) | Post-labor solution candidates, three-compartment capital, cooperatives, displacement metrics |
 | [07 Physical Production](note/07-physical-production.md) | Industrial knowledge graph, fab/grid bottlenecks, five-scale modular manufacturing |
-| [08 Agent Security](note/08-agent-security.md) | Flagship five-layer Keel architecture, capability attenuation, budgets, approval fatigue fixes |
+| [08 Agent Security](note/08-agent-security.md) | Flagship five-layer Seam architecture, capability attenuation, budgets, approval fatigue fixes |
 | [09 Immune System](note/09-immune-system.md) | Ten-layer distributed defense, detection vs enforcement split, anti-autoimmune invariants |
 | [10 Frontier Safety](note/10-frontier-safety.md) | Stateless tool decomposition, gated self-modification, honest containment boundaries |
 | [11 Formal Assurance](note/11-formal-assurance.md) | Full-chain V0–V8 verification, zero-axiom proof audits, Open Assurance Registry |
@@ -147,8 +147,8 @@ Every chapter documents concrete schemas, mechanisms, failure scenarios, and exp
 ## Repository Layout
 
 ```text
-keel/
-  code/          Zero-dependency TypeScript gateway, ledger, receipts, MCP proxy, CLI
+seam/
+  code/          TypeScript gateway, ledger, receipts, MCP proxy, CLI
     proof/       Pure Lean 4.35.0 formal verification kernel (zero sorry, zero custom axioms)
   note/          Complete 15-chapter architecture library, gap audit, solution-space map
   rule/          Machine Authorization Protocol v0.1, JSON Schemas, adversarial test vectors
@@ -157,7 +157,7 @@ keel/
 
 ## Epistemic Boundary
 
-Keel separates clearly what is proven, what is implemented, and what remains unsolved:
+Seam separates clearly what is proven, what is implemented, and what remains unsolved:
 
 - **Mechanized in Lean 4:** The six state-machine invariants of the authorization kernel under its formal model.
 - **Implemented and tested in TypeScript:** The local reference gateway, Ed25519 grant signing, atomic budget ledger, hash-chained receipts, MCP stdio proxy, and adversarial vector suite.

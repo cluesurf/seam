@@ -1,9 +1,9 @@
-# Keel Machine Authorization Protocol v0.1
+# Seam Machine Authorization Protocol v0.1
 
 **Status:** Draft Reference Specification (`v0.1`)
 **License:** MIT (code and schemas) / CC-BY-4.0 (specification text)
 
-This specification defines the normative wire formats, cryptographic signing rules, attenuation invariants, atomic budget ledger transitions, parameter-bound human approval checks, transitive revocation semantics, hash-chained audit receipts, and Model Context Protocol (MCP) stdio proxy bindings for Keel `v0.1`.
+This specification defines the normative wire formats, cryptographic signing rules, attenuation invariants, atomic budget ledger transitions, parameter-bound human approval checks, transitive revocation semantics, hash-chained audit receipts, and Model Context Protocol (MCP) stdio proxy bindings for Seam `v0.1`.
 
 The key words `MUST`, `MUST NOT`, `REQUIRED`, `SHALL`, `SHOULD`, and `MAY` in this document are to be interpreted as described in RFC 2119.
 
@@ -11,7 +11,7 @@ The key words `MUST`, `MUST NOT`, `REQUIRED`, `SHALL`, `SHOULD`, and `MAY` in th
 
 ## 1. Architecture and Security Boundary
 
-Keel enforces operational safety outside AI model weights across five strictly separated roles:
+Seam enforces operational safety outside AI model weights across five strictly separated roles:
 
 ```text
 [1. Intelligence]   Proposes tool calls and parameters (holds zero execution keys)
@@ -33,7 +33,7 @@ Keel enforces operational safety outside AI model weights across five strictly s
 
 Conformant implementations defend **internal defender-controlled execution boundaries**: protecting workstations, servers, repositories, APIs, credentials, and financial budgets owned by an operator against prompt-injected agents, buggy tool calls, runaway subagent delegation trees, and compromised downstream plugins.
 
-| Threat class | In scope for Keel v0.1 | Enforcement mechanism |
+| Threat class | In scope for Seam v0.1 | Enforcement mechanism |
 | --- | --- | --- |
 | Ambient authority or missing grant | Yes | Fail-closed denial on missing, unsigned, or untrusted grant (explicit `--root-key` required) |
 | Subagent privilege or budget escalation | Yes | Strict attenuation checks, server-computed minimum costs, and atomic ledger carving |
@@ -56,7 +56,7 @@ Conformant implementations defend **internal defender-controlled execution bound
 
 ## 2. Cryptographic Primitives and Canonical Serialization
 
-Implementations MUST NOT invent custom cryptographic primitives. Keel v0.1 uses standard SHA-256 (FIPS 180-4) and pure Ed25519 (RFC 8032).
+Implementations MUST NOT invent custom cryptographic primitives. Seam v0.1 uses standard SHA-256 (FIPS 180-4) and pure Ed25519 (RFC 8032).
 
 ### 2.1 Identifiers and Timestamps
 
@@ -84,10 +84,10 @@ Before hashing or signing, every JSON value MUST be serialized deterministically
 
 | Object type | `schema_version` | Domain prefix | Signed payload bytes (UTF-8) |
 | --- | --- | --- | --- |
-| `CapabilityGrant` | `keel.grant.v0.1` | `keel:grant:v0.1\n` | `prefix \|\| canonicalJson(grant_without_signature)` |
-| `ApprovalToken` | `keel.approval.v0.1` | `keel:approval:v0.1\n` | `prefix \|\| canonicalJson(approval_without_signature)` |
-| `EvidenceRecord` | `keel.receipt.v0.1` | `keel:receipt:v0.1\n` | `prefix \|\| receipt_hash` |
-| `RevocationRecord` | `keel.revocation.v0.1` | `keel:revocation:v0.1\n` | `prefix \|\| canonicalJson(revocation_without_signature)` |
+| `CapabilityGrant` | `seam.grant.v0.1` | `seam:grant:v0.1\n` | `prefix \|\| canonicalJson(grant_without_signature)` |
+| `ApprovalToken` | `seam.approval.v0.1` | `seam:approval:v0.1\n` | `prefix \|\| canonicalJson(approval_without_signature)` |
+| `EvidenceRecord` | `seam.receipt.v0.1` | `seam:receipt:v0.1\n` | `prefix \|\| receipt_hash` |
+| `RevocationRecord` | `seam.revocation.v0.1` | `seam:revocation:v0.1\n` | `prefix \|\| canonicalJson(revocation_without_signature)` |
 
 ---
 
@@ -116,7 +116,7 @@ A signed, time-bounded, resource-bounded authority token authorizing a single ta
 
 | Field | Type | Normative requirement |
 | --- | --- | --- |
-| `schema_version` | `string` | MUST equal `"keel.grant.v0.1"` |
+| `schema_version` | `string` | MUST equal `"seam.grant.v0.1"` |
 | `grant_id` | `uuid` | Unique UUIDv4 identifying this grant |
 | `parent_grant_id` | `uuid \| null` | `null` for root grants, or parent `grant_id` for delegated grants |
 | `issuer_id` | `string` | Non-empty issuer principal identifier (`1..128` chars) |
@@ -132,7 +132,7 @@ A signed, time-bounded, resource-bounded authority token authorizing a single ta
 | `confidential_scopes` | `string[]` | Optional resource prefixes whose read access permanently taints the session, shedding external-egress and public-write verbs |
 | `issued_at` | `date-time` | Grant validity start timestamp (`issued_at <= expires_at`) |
 | `expires_at` | `date-time` | Hard expiration timestamp |
-| `signature` | `string` | Base64 Ed25519 signature over `keel:grant:v0.1\n` + canonical unsigned grant |
+| `signature` | `string` | Base64 Ed25519 signature over `seam:grant:v0.1\n` + canonical unsigned grant |
 
 Root grants (`parent_grant_id === null`) MUST be signed by an `issuer_public_key` explicitly configured via operator-supplied trust roots (for example `--root-key`). Implementations MUST NEVER self-trust an `issuer_public_key` embedded inside an untrusted `CapabilityGrant` payload. Duplicate `grant_id` submissions MUST be rejected before any ledger or table mutation.
 
@@ -142,7 +142,7 @@ A single-use Ed25519-signed human approval cryptographically bound to one grant,
 
 | Field | Type | Normative requirement |
 | --- | --- | --- |
-| `schema_version` | `string` | MUST equal `"keel.approval.v0.1"` |
+| `schema_version` | `string` | MUST equal `"seam.approval.v0.1"` |
 | `approval_id` | `uuid` | Unique UUIDv4 identifying this approval |
 | `grant_id` | `uuid` | Exact `grant_id` this approval authorizes |
 | `verb` | `string` | Exact action verb approved |
@@ -153,7 +153,7 @@ A single-use Ed25519-signed human approval cryptographically bound to one grant,
 | `approver_public_key` | `string` | Base64 DER SPKI Ed25519 public key in gateway's trusted approver set |
 | `issued_at` | `date-time` | Issuance timestamp |
 | `expires_at` | `date-time` | Hard approval expiration timestamp |
-| `signature` | `string` | Base64 Ed25519 signature over `keel:approval:v0.1\n` + canonical unsigned token |
+| `signature` | `string` | Base64 Ed25519 signature over `seam:approval:v0.1\n` + canonical unsigned token |
 
 ### 3.4 `RevocationRecord`
 
@@ -161,7 +161,7 @@ Signed monotonic revocation directive used both for local revocation persistence
 
 | Field | Type | Normative requirement |
 | --- | --- | --- |
-| `schema_version` | `string` | MUST equal `"keel.revocation.v0.1"` |
+| `schema_version` | `string` | MUST equal `"seam.revocation.v0.1"` |
 | `revocation_id` | `uuid` | Unique UUIDv4 identifying this revocation event |
 | `target_grant_id` | `uuid` | Grant identifier being revoked |
 | `scope` | `string` | MUST equal `"grant_and_descendants"` |
@@ -170,7 +170,7 @@ Signed monotonic revocation directive used both for local revocation persistence
 | `reason_code` | `string` | `snake_case` reason code (for example `grant_revoked`) |
 | `reason_detail` | `string` | Human-readable explanation |
 | `revoked_at` | `date-time` | Effective revocation timestamp |
-| `signature` | `string` | Base64 Ed25519 signature over `keel:revocation:v0.1\n` + canonical unsigned record |
+| `signature` | `string` | Base64 Ed25519 signature over `seam:revocation:v0.1\n` + canonical unsigned record |
 
 ### 3.5 `EvidenceRecord`
 
@@ -178,7 +178,7 @@ Append-only, hash-chained, Ed25519-signed receipt emitted by the gateway for eve
 
 | Field | Type | Normative requirement |
 | --- | --- | --- |
-| `schema_version` | `string` | MUST equal `"keel.receipt.v0.1"` |
+| `schema_version` | `string` | MUST equal `"seam.receipt.v0.1"` |
 | `receipt_id` | `uuid` | Unique UUIDv4 |
 | `sequence` | `integer` | Strictly contiguous zero-indexed log sequence (`0, 1, 2, ...`) |
 | `timestamp` | `date-time` | Gateway decision timestamp |
@@ -198,7 +198,7 @@ Append-only, hash-chained, Ed25519-signed receipt emitted by the gateway for eve
 | `prev_receipt_hash` | `hex64` | `00...00` (64 zeros) at `sequence === 0`, else previous `receipt_hash` |
 | `receipt_hash` | `hex64` | `sha256Hex(canonicalJson(record_without_receipt_hash_and_signature))` |
 | `gateway_public_key` | `string` | Base64 DER SPKI Ed25519 public key of the emitting gateway |
-| `signature` | `string` | Base64 Ed25519 signature over `keel:receipt:v0.1\n` + `receipt_hash` |
+| `signature` | `string` | Base64 Ed25519 signature over `seam:receipt:v0.1\n` + `receipt_hash` |
 
 ---
 
@@ -294,19 +294,19 @@ Every `EvidenceRecord` chains cryptographically to its predecessor:
 - Sequence `0` MUST set `prev_receipt_hash` to 64 ASCII `'0'` characters (`GENESIS_RECEIPT_HASH`).
 - Sequence `k > 0` MUST set `prev_receipt_hash` equal to sequence `k - 1`'s `receipt_hash`.
 - `receipt_hash = sha256Hex(canonicalJson(unsigned_payload))`, where `unsigned_payload` contains all fields except `receipt_hash` and `signature`.
-- `signature = Ed25519Sign(gateway_private_key, "keel:receipt:v0.1\n" || receipt_hash)`.
+- `signature = Ed25519Sign(gateway_private_key, "seam:receipt:v0.1\n" || receipt_hash)`.
 
 ### Offline Verification Algorithm
 
 Given a non-empty JSONL receipt log and a REQUIRED pinned `expected_gateway_public_key` (`--public-key` MUST be supplied explicitly, forbidding trust-on-first-use of line 0), a verifier scans records `i = 0 .. N - 1` and MUST fail immediately if the log is empty or any of the following fail:
 
-1. `record.schema_version === "keel.receipt.v0.1"`.
+1. `record.schema_version === "seam.receipt.v0.1"`.
 2. `record.sequence === i` (detects deletion, truncation prefix, or reordering).
 3. `record.receipt_id` is unique across the log and `record.timestamp` is non-decreasing relative to record `i - 1`.
 4. `record.prev_receipt_hash === expected_prev_hash` (`GENESIS_RECEIPT_HASH` for `i = 0`, previous `receipt_hash` for `i > 0`).
 5. `record.gateway_public_key` matches the pinned `expected_gateway_public_key` across the entire chain.
 6. Recomputed `sha256Hex(canonicalJson(unsigned_payload)) === record.receipt_hash`.
-7. Ed25519 signature over `"keel:receipt:v0.1\n" || record.receipt_hash` verifies under `record.gateway_public_key`.
+7. Ed25519 signature over `"seam:receipt:v0.1\n" || record.receipt_hash` verifies under `record.gateway_public_key`.
 
 ---
 
@@ -320,10 +320,10 @@ Implementations MUST emit these canonical `snake_case` reason codes in decisions
 
 ### 8.2 MCP Stdio Proxy Binding
 
-A Keel MCP proxy sits transparently between an MCP host/agent and a child MCP server communicating via newline-delimited JSON-RPC 2.0 over `stdin`/`stdout`:
+A Seam MCP proxy sits transparently between an MCP host/agent and a child MCP server communicating via newline-delimited JSON-RPC 2.0 over `stdin`/`stdout`:
 
 ```text
-[MCP Host / Agent] <--- stdio JSON-RPC ---> [Keel Proxy] <--- stdio JSON-RPC ---> [Child MCP Server]
+[MCP Host / Agent] <--- stdio JSON-RPC ---> [Seam Proxy] <--- stdio JSON-RPC ---> [Child MCP Server]
 ```
 
 1. **Mandatory explicit trust roots and durable state:** Startup MUST require explicit operator-supplied `--root-key` and persistent `--gateway-key` configuration plus durable state persistence (`stateFilePath`). The proxy MUST NEVER self-trust `grant.issuer_public_key` embedded inside an untrusted grant file.
@@ -332,7 +332,7 @@ A Keel MCP proxy sits transparently between an MCP host/agent and a child MCP se
    - **Gated execution methods:** The proxy MUST intercept and authorize `tools/call`, `resources/read`, and `prompts/get` through the full Section 6.1 lifecycle before forwarding any byte to the child process.
    - **Discovery allowlist and `tools/list` schema-digest pinning:** Only explicit lifecycle/discovery methods (`initialize`, `notifications/initialized`, `ping`, `tools/list`, `resources/list`, `prompts/list`) MAY pass through. Responses to `tools/list` MUST support cryptographic **schema-digest pinning** so compromised downstream servers cannot inject prompt payloads by mutating tool descriptions or parameter schemas.
    - **Unlisted methods and server-initiated calls blocked:** Any unlisted client method (including `resources/subscribe` unless explicitly allowlisted and gated) MUST fail closed. All server-initiated requests from the child MCP server (`sampling/*`, `elicitation/*`) MUST be blocked so a compromised tool server cannot hijack the host model loop.
-4. **Explicit resource extraction and canonical `resolved_resource` forwarding:** For `tools/call`, the proxy maps `params.name` to a canonical Keel `verb` via an explicit operator tool policy map (failing closed with `unknown_tool` for unmapped tools), extracts target path or URI arguments via explicit per-tool schema keys (blocking argument aliasing such as `filepath`, `uri`, or `dest`), strips Keel envelope metadata (`_keel.approval` / `_keel_approval`), computes `params_digest` over canonicalized arguments, and **rewrites forwarded arguments to the canonicalized `resolved_resource`** before writing to the child process.
+4. **Explicit resource extraction and canonical `resolved_resource` forwarding:** For `tools/call`, the proxy maps `params.name` to a canonical Seam `verb` via an explicit operator tool policy map (failing closed with `unknown_tool` for unmapped tools), extracts target path or URI arguments via explicit per-tool schema keys (blocking argument aliasing such as `filepath`, `uri`, or `dest`), strips Seam envelope metadata (`_seam.approval` / `_seam_approval`), computes `params_digest` over canonicalized arguments, and **rewrites forwarded arguments to the canonicalized `resolved_resource`** before writing to the child process.
 5. **Subprocess containment (`env` allowlist and `cwd`):** When spawning a child MCP server or local test runner, the proxy MUST pin `cwd` to `workspaceRoot` and pass only a minimal operator-defined `env` allowlist (defaulting to empty/minimal safe vars, never inheriting host `process.env` or `NODE_OPTIONS`).
 6. **Fail-closed denial:** On `deny`, the proxy MUST NOT forward the JSON-RPC frame to the child MCP server. Instead, it writes a JSON-RPC 2.0 error response directly back to the host using reserved server error codes:
    - `-32001`: Grant missing, untrusted, invalid signature, expired, or revoked.
@@ -348,15 +348,15 @@ A Keel MCP proxy sits transparently between an MCP host/agent and a child MCP se
 
 ## 9. Formal Verification and Conformance Requirements
 
-Six base invariants of this protocol are mechanized in pure Lean 4 (`code/proof/Keel/Ledger.lean` and `code/proof/Keel/Gateway.lean`, zero `sorry`, zero custom axioms):
+Six base invariants of this protocol are mechanized in pure Lean 4 (`code/proof/Seam/Ledger.lean` and `code/proof/Seam/Gateway.lean`, zero `sorry`, zero custom axioms):
 
 | Protocol section | Mechanized Lean 4 theorem |
 | --- | --- |
-| Section 6.1 (No ambient authority) | `Keel.no_ambient_authority` |
-| Section 4 (Strict attenuation) | `Keel.delegation_attenuation` |
-| Section 5 (Budget conservation) | `Keel.ledger_step_conserves_budget` |
-| Section 6.3 (Revocation monotonicity) | `Keel.revocation_monotonicity` |
-| Section 6.2 (Parameter-hash binding and single-use nonce) | `Keel.parameter_hash_binding`, `Keel.parameter_hash_mismatch_denied`, `Keel.approval_nonce_single_use` |
-| Section 6.3 and 7 (No self-escalation and append-only receipts) | `Keel.no_self_escalation`, `Keel.receipt_chain_append_only` |
+| Section 6.1 (No ambient authority) | `Seam.no_ambient_authority` |
+| Section 4 (Strict attenuation) | `Seam.delegation_attenuation` |
+| Section 5 (Budget conservation) | `Seam.ledger_step_conserves_budget` |
+| Section 6.3 (Revocation monotonicity) | `Seam.revocation_monotonicity` |
+| Section 6.2 (Parameter-hash binding and single-use nonce) | `Seam.parameter_hash_binding`, `Seam.parameter_hash_mismatch_denied`, `Seam.approval_nonce_single_use` |
+| Section 6.3 and 7 (No self-escalation and append-only receipts) | `Seam.no_self_escalation`, `Seam.receipt_chain_append_only` |
 
-An implementation claims conformance with Keel v0.1 only when it: (1) validates all inputs strictly against [`rule/schema/`](schema/), (2) passes every adversarial vector in [`rule/vectors/`](vectors/), (3) enforces atomic ledger conservation under concurrent load, and (4) passes differential conformance testing matching the Lean 4 reference kernel across allow, deny, attenuation, revocation, approval tamper, and replay traces.
+An implementation claims conformance with Seam v0.1 only when it: (1) validates all inputs strictly against [`rule/schema/`](schema/), (2) passes every adversarial vector in [`rule/vectors/`](vectors/), (3) enforces atomic ledger conservation under concurrent load, and (4) passes differential conformance testing matching the Lean 4 reference kernel across allow, deny, attenuation, revocation, approval tamper, and replay traces.

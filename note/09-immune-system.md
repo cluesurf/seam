@@ -81,7 +81,7 @@ Even highly accurate automated detectors fail as autonomous enforcers when genui
 | False alerts | 999 | `99,900 * 0.01` |
 | Positive predictive value | **9.0%** | `99 / (99 + 999)` |
 
-Over nine out of ten alerts are false positives. Converting automated suspicion directly into account freezes, financial blacklists, or service shutdowns inflicts systematic autoimmune harm. Automated defensive AI therefore operates inside Keel capability boundaries: autonomous for reading advisories and preparing patches in staging, human-approved or tightly pre-scoped for any production state change.
+Over nine out of ten alerts are false positives. Converting automated suspicion directly into account freezes, financial blacklists, or service shutdowns inflicts systematic autoimmune harm. Automated defensive AI therefore operates inside Seam capability boundaries: autonomous for reading advisories and preparing patches in staging, human-approved or tightly pre-scoped for any production state change.
 
 ---
 
@@ -205,7 +205,7 @@ Biological hazards propagate independently of digital networks, so software gate
 
 - **Scientific verification (`R0-R7`):** AI lowers the cost of generating plausible-looking false claims, so society must lower the cost of verification via open artifact archives (Zenodo, RO-Crate, Software Heritage), reproducible compute pipelines (Nix, Nextflow, CWL), formal proofs (Lean, Rocq, Isabelle), and **independent replication markets** that pay evaluators identically whether a claim confirms or fails.
 - **Information provenance:** Separate five distinct questions: publisher identity (signatures), integrity (digests), time (RFC 3161 timestamps), lineage (`C2PA`, `W3C PROV`), and factual truth (independent investigation). Protect unsigned, anonymous, and pseudonymous speech as lawful defaults, and never require authenticity certificates to speak publicly.
-- **Financial resilience:** Combine local Keel payment authorization with inter-institutional reconciliation and consumer dispute channels while banning opaque shared algorithmic blacklists that lock individuals out of banking without due process.
+- **Financial resilience:** Combine local Seam payment authorization with inter-institutional reconciliation and consumer dispute channels while banning opaque shared algorithmic blacklists that lock individuals out of banking without due process.
 - **Robotics safety coordination (`PhysicalSafetyIncident`):** Distribute signed manufacturer safety bulletins and recall notices across operators so each owner updates local safety controllers under ISO 10218 / IEC 61508 without exposing remote control channels into field machinery.
 
 ---

@@ -2,17 +2,17 @@
 
 Establishing an independent, enforceable machine authorization architecture through which increasingly capable AI systems can execute useful work without acquiring unchecked operational authority.
 
-Intelligence, identity, authorization, execution, and oversight belong to separate architectural primitives. An AI model may reason over complex codebases, markets, or scientific literature while holding zero direct credentials to money, production servers, private repositories, or physical actuators. **Keel** enforces this boundary outside model weights so safety survives model swaps, prompt injection, buggy planners, and multi-agent delegation.
+Intelligence, identity, authorization, execution, and oversight belong to separate architectural primitives. An AI model may reason over complex codebases, markets, or scientific literature while holding zero direct credentials to money, production servers, private repositories, or physical actuators. **Seam** enforces this boundary outside model weights so safety survives model swaps, prompt injection, buggy planners, and multi-agent delegation.
 
 ---
 
 ## 1. Two-Boundary Threat Model
 
-Naive agent-security designs warn that adversaries can run unrestricted open models on private hardware, then prescribe capability sandboxes and spending caps as the remedy. An attacker operating private GPUs will never install or obey a defender's gateway. Keel therefore splits its threat model across two distinct security boundaries (see [gaps-and-fixes.md](gaps-and-fixes.md)):
+Naive agent-security designs warn that adversaries can run unrestricted open models on private hardware, then prescribe capability sandboxes and spending caps as the remedy. An attacker operating private GPUs will never install or obey a defender's gateway. Seam therefore splits its threat model across two distinct security boundaries (see [gaps-and-fixes.md](gaps-and-fixes.md)):
 
 ```text
 +-----------------------------------------------------------------------+
-| BOUNDARY A: INTERNAL EXECUTION BOUNDARY (Keel Gateways Run Here)      |
+| BOUNDARY A: INTERNAL EXECUTION BOUNDARY (Seam Gateways Run Here)      |
 | Machines, accounts, repos, budgets, and infrastructure owned by       |
 | defenders. Defends against buggy agents, prompt injection, runaway    |
 | subagent trees, confused deputies, and compromised tool plugins.      |
@@ -21,7 +21,7 @@ Naive agent-security designs warn that adversaries can run unrestricted open mod
                        Network / Supply Chain / Physical
                                    v
 +-----------------------------------------------------------------------+
-| BOUNDARY B: EXTERNAL ADVERSARY BOUNDARY (Keel Cannot Run Here)        |
+| BOUNDARY B: EXTERNAL ADVERSARY BOUNDARY (Seam Cannot Run Here)        |
 | Attacker-owned GPUs running unrestricted models. Defended via target  |
 | hardening, memory-safe and verified software, cryptographic auth at   |
 | every network edge, rapid patching, and physical screening (Ch. 09).  |
@@ -41,7 +41,7 @@ A benign model with excessive permissions causes severe damage through ordinary 
 
 ### Explicit Security Assumptions
 
-Keel assumes at every interface that:
+Seam assumes at every interface that:
 - The AI model may be mistaken, manipulated by untrusted content, or actively adversarial.
 - Documents, web pages, emails, repository diffs, and tool outputs may carry prompt-injection payloads.
 - Agents may probe for vulnerabilities in surrounding tools, parsers, or runtimes.
@@ -50,7 +50,7 @@ Keel assumes at every interface that:
 
 ### Threat Taxonomy
 
-| Threat | Mechanism | Primary Keel Control |
+| Threat | Mechanism | Primary Seam Control |
 | --- | --- | --- |
 | Prompt injection | Untrusted data steers model tool calls | External authorization and parameter-bound approvals |
 | Credential compromise | Model reads or exfiltrates raw secrets | Upstream credential brokering outside agent workspaces and developer hosts |
@@ -75,7 +75,7 @@ Keel assumes at every interface that:
 
 ## 2. Five-Layer Architectural Separation
 
-Keel separates operational control into five independently governed trust layers. In high-risk deployments, distinct processes, hosts, keys, or organizations enforce each layer.
+Seam separates operational control into five independently governed trust layers. In high-risk deployments, distinct processes, hosts, keys, or organizations enforce each layer.
 
 ```text
   [1. Intelligence]   Model proposes structured ActionProposal
@@ -96,7 +96,7 @@ Keel separates operational control into five independently governed trust layers
 
 ### Base Security Invariants
 
-Six base invariants are mechanized in Keel's Lean 4 kernel ([`../code/proof/`](../code/proof/)), supplemented by four operational invariants:
+Six base invariants are mechanized in Seam's Lean 4 kernel ([`../code/proof/`](../code/proof/)), supplemented by four operational invariants:
 
 | Invariant | Formal or Operational Requirement |
 | --- | --- |
@@ -106,7 +106,7 @@ Six base invariants are mechanized in Keel's Lean 4 kernel ([`../code/proof/`](.
 | Revocation monotonicity | Revoking a grant immediately invalidates the grant and every descendant in its ancestry tree |
 | Parameter-hash binding | Human approval binds to `SHA-256(RFC8785(parameters))` so arguments cannot mutate post-approval |
 | No self-escalation | Executing workloads have no transition path to mint root grants, alter policy, or edit revocations |
-| Credential non-exposure | Underlying service secrets stay inside upstream credential brokers so bypassing Keel fails with HTTP 401 |
+| Credential non-exposure | Underlying service secrets stay inside upstream credential brokers so bypassing Seam fails with HTTP 401 |
 | Durable state persistence | Revocations, consumed approval nonces, taint flags, and ledger balances persist atomically across restarts |
 | Irreversible taint partitioning | Reading any confidential resource scope permanently drops external-egress and public-write verbs for that session |
 | Idempotent settlement | Scoped idempotency keys and `unknown`-outcome reconciliation prevent duplicate external effects |
@@ -117,7 +117,7 @@ Six base invariants are mechanized in Keel's Lean 4 kernel ([`../code/proof/`](.
 
 ## 3. Federated Identity Without Surveillance
 
-An agent never inherits the full ambient identity of its human operator. Keel models six distinct identity tiers so revoking one compromised process never disables an organization, and revoking a persistent agent never leaves orphan session tokens valid:
+An agent never inherits the full ambient identity of its human operator. Seam models six distinct identity tiers so revoking one compromised process never disables an organization, and revoking a persistent agent never leaves orphan session tokens valid:
 
 1. **Trust domain** (`TrustDomain`): Independently administered organization, cooperative, or local host authority.
 2. **Accountable principal** (`PrincipalId`): Human user, enterprise, cooperative, or public institution bearing responsibility.
@@ -128,7 +128,7 @@ An agent never inherits the full ambient identity of its human operator. Keel mo
 
 ### Existing Cryptographic Foundations
 
-Keel builds directly on established standards rather than inventing bespoke cryptography: SPIFFE/SPIRE for workload attestation, X.509 and mTLS for authenticated service channels, OAuth 2.0 Rich Authorization Requests (RFC 9396) and DPoP for sender-constrained tokens, WebAuthn for hardware-backed human approvals, TPM/HSM key custody, and Sigstore for artifact signing.
+Seam builds directly on established standards rather than inventing bespoke cryptography: SPIFFE/SPIRE for workload attestation, X.509 and mTLS for authenticated service channels, OAuth 2.0 Rich Authorization Requests (RFC 9396) and DPoP for sender-constrained tokens, WebAuthn for hardware-backed human approvals, TPM/HSM key custody, and Sigstore for artifact signing.
 
 ```ts
 export interface AgentIdentity {
@@ -152,13 +152,13 @@ export interface AgentIdentity {
 
 ### Anti-Surveillance Architecture
 
-Keel explicitly rejects any compulsory global registry of AI agents or individual users. Local devices and organizations operate independent trust domains and establish bilateral federation only where cross-domain resource access is desired. Running a local model on personal hardware requires zero external registration. External APIs retain full authority to require authentication before exposing their own protected endpoints.
+Seam explicitly rejects any compulsory global registry of AI agents or individual users. Local devices and organizations operate independent trust domains and establish bilateral federation only where cross-domain resource access is desired. Running a local model on personal hardware requires zero external registration. External APIs retain full authority to require authentication before exposing their own protected endpoints.
 
 ---
 
 ## 4. Scoped Capabilities and Atomic Budgets
 
-Coarse role-based permissions (`developer`, `admin`, `accountant`) expose thousands of unrelated endpoints to prompt injection. Keel replaces ambient roles with signed, short-lived `CapabilityGrant` objects referencing a restricted, mechanically checkable constraint language (avoiding arbitrary executable code inside policies so attenuation remains decidable).
+Coarse role-based permissions (`developer`, `admin`, `accountant`) expose thousands of unrelated endpoints to prompt injection. Seam replaces ambient roles with signed, short-lived `CapabilityGrant` objects referencing a restricted, mechanically checkable constraint language (avoiding arbitrary executable code inside policies so attenuation remains decidable).
 
 ```ts
 export interface ResourceAmount {
@@ -211,7 +211,7 @@ Whenever a parent agent spawns a subordinate worker, the authorization layer ver
   B_root   =          C + R + A     (committed + reserved + available across entire tree)
 ```
 
-Signed budget tokens alone fail under concurrency because parallel workers can double-spend the same balance before settlement. Keel enforces budgets inside an authoritative transactional ledger (`BudgetLedger`) using atomic reserve-execute-settle steps:
+Signed budget tokens alone fail under concurrency because parallel workers can double-spend the same balance before settlement. Seam enforces budgets inside an authoritative transactional ledger (`BudgetLedger`) using atomic reserve-execute-settle steps:
 
 1. **Compute minimum cost and reserve:** Compute mandatory **server-side minimum costs** per verb and payload (including exact `bytes_written` before any write and `tool_calls: 1` per invocation), reject empty or zero-cost reservations (`{}`), validate all resource unit names in null-prototype maps, and atomically move `requested` from `available` to `reserved` inside a serialized transaction.
 2. **Execute:** Run the constrained external tool outside the database transaction lock using canonicalized resource targets.
@@ -225,13 +225,13 @@ Gateways MUST NOT hold revocations, consumed approval nonces, rolling cumulative
 
 ### Irreversible Session Taint Partitioning
 
-A silent workspace allowlist still allows exfiltration if the same session can both read confidential files and write to external URLs or public pull requests. Keel enforces **irreversible session taint partitioning**: the moment a session reads a confidential resource scope, its active grant permanently sheds all external-egress and public-write verbs for the remainder of that session. Workflows that must process sensitive inputs and emit external outputs split into separate sessions bridged by a deterministic sanitizer or typed schema verifier.
+A silent workspace allowlist still allows exfiltration if the same session can both read confidential files and write to external URLs or public pull requests. Seam enforces **irreversible session taint partitioning**: the moment a session reads a confidential resource scope, its active grant permanently sheds all external-egress and public-write verbs for the remainder of that session. Workflows that must process sensitive inputs and emit external outputs split into separate sessions bridged by a deterministic sanitizer or typed schema verifier.
 
 ---
 
 ## 5. Solving Approval Fatigue and Social Engineering
 
-Requiring human sign-off on every agent step fails in production: operators bombarded with fifty popups a day approve them mechanically, and persuasive models craft reassuring prose to disguise destructive commands (see [gaps-and-fixes.md](gaps-and-fixes.md), Gap 5). Keel restructures human-in-the-loop controls into four concrete rules:
+Requiring human sign-off on every agent step fails in production: operators bombarded with fifty popups a day approve them mechanically, and persuasive models craft reassuring prose to disguise destructive commands (see [gaps-and-fixes.md](gaps-and-fixes.md), Gap 5). Seam restructures human-in-the-loop controls into four concrete rules:
 
 | Risk Tier | Operational Behavior | Human Interruption |
 | --- | --- | --- |
@@ -242,7 +242,7 @@ Requiring human sign-off on every agent step fails in production: operators bomb
 
 ### Parameter-Hash-Bound Approvals and Rolling Cumulative Thresholds
 
-Per-action approval thresholds alone are vulnerable to **threshold-smurfing ("salami") attacks**: a `$25` per-action threshold inside a `$500` grant lets a hijacked agent execute twenty silent `$24.99` transfers with zero human prompts. Keel pairs per-action caps with **rolling-window cumulative approval thresholds** tracked at the root-grant and principal level so aggregate silent spend across a window triggers human sign-off even when every individual call stays below the single-action cap.
+Per-action approval thresholds alone are vulnerable to **threshold-smurfing ("salami") attacks**: a `$25` per-action threshold inside a `$500` grant lets a hijacked agent execute twenty silent `$24.99` transfers with zero human prompts. Seam pairs per-action caps with **rolling-window cumulative approval thresholds** tracked at the root-grant and principal level so aggregate silent spend across a window triggers human sign-off even when every individual call stays below the single-action cap.
 
 To block prompt-injection social engineering at the approval screen:
 1. **Trusted rendering:** The approval UI renders directly from the gateway's parsed canonical parameters and immutable `ToolManifest` metadata, never from free-form justification strings written by the AI, and rejects opaque minified or binary blobs from single-click approval.
@@ -288,13 +288,13 @@ Filesystem adapters MUST walk every path segment using `lstatSync` and `readlink
 
 ### Making Proxy Bypass Impossible via Upstream Credential Brokers
 
-Policy-only local proxies fail under operational pressure when developers edit `mcp.json` to call downstream tools directly or grant an unisolated `run_shell` tool that reads local secrets and curls arbitrary endpoints. Production deployments enforce Keel architecturally through two rules:
-- **Upstream credential-broker enforcement:** Remove raw cloud, git, and API credentials from developer laptops, agent workspaces, and CI runners so only the upstream credential broker and egress gateway hold live tokens. Any attempt to bypass Keel directly fails closed with HTTP 401.
+Policy-only local proxies fail under operational pressure when developers edit `mcp.json` to call downstream tools directly or grant an unisolated `run_shell` tool that reads local secrets and curls arbitrary endpoints. Production deployments enforce Seam architecturally through two rules:
+- **Upstream credential-broker enforcement:** Remove raw cloud, git, and API credentials from developer laptops, agent workspaces, and CI runners so only the upstream credential broker and egress gateway hold live tokens. Any attempt to bypass Seam directly fails closed with HTTP 401.
 - **MicroVM containment for shell tools:** Never claim an MCP stdio proxy secures an unsandboxed shell command. Bind shell execution strictly to `S2`/`S3` microVMs with default-deny egress, minimal `env` allowlists, and pinned `cwd: workspaceRoot`.
 
 ### Ten-Step Execution Lifecycle
 
-Keel wraps existing tool ecosystems (MCP, A2A, OpenAPI) through immutable digest-pinned `ToolManifest` declarations, explicit `--root-key` trust roots (never self-trusting keys embedded in untrusted grants), strict MCP method allowlists (explicitly gating `tools/call`, `resources/read`, and `prompts/get`, blocking JSON-RPC batch arrays and server-initiated `sampling/*` or `elicitation/*`, pinning `tools/list` schema digests, forwarding canonicalized `resolved_resource`, and spawning downstream servers with minimal `env` allowlists and `cwd: workspaceRoot`), and a uniform ten-step pipeline:
+Seam wraps existing tool ecosystems (MCP, A2A, OpenAPI) through immutable digest-pinned `ToolManifest` declarations, explicit `--root-key` trust roots (never self-trusting keys embedded in untrusted grants), strict MCP method allowlists (explicitly gating `tools/call`, `resources/read`, and `prompts/get`, blocking JSON-RPC batch arrays and server-initiated `sampling/*` or `elicitation/*`, pinning `tools/list` schema digests, forwarding canonicalized `resolved_resource`, and spawning downstream servers with minimal `env` allowlists and `cwd: workspaceRoot`), and a uniform ten-step pipeline:
 
 ```text
  1. Authenticate   Verify sender mTLS/DPoP identity and active instance status
@@ -377,7 +377,7 @@ Audit logs record operational accountability (agent ID, action verb, canonical r
 
 ### Verification Ladder and Rollout
 
-Keel pairs its minimal TypeScript gateway and PostgreSQL/local ledger with a seven-tier verification pyramid: strict schema validation (`V0`), unit tests (`V1`), integration tests (`V2`), property-based fuzzing (`V3`), concurrency and state-machine testing (`V4`), independent adversarial security audits (`V5`), and pure Lean 4 proofs plus differential trace checking (`V6`, detailed in [11-formal-assurance.md](11-formal-assurance.md)). Normative conformance vectors test every rejection path as rigorously as allowed paths.
+Seam pairs its minimal TypeScript gateway and PostgreSQL/local ledger with a seven-tier verification pyramid: strict schema validation (`V0`), unit tests (`V1`), integration tests (`V2`), property-based fuzzing (`V3`), concurrency and state-machine testing (`V4`), independent adversarial security audits (`V5`), and pure Lean 4 proofs plus differential trace checking (`V6`, detailed in [11-formal-assurance.md](11-formal-assurance.md)). Normative conformance vectors test every rejection path as rigorously as allowed paths.
 
 Regulatory adoption should remain strictly risk-proportionate: ordinary local models and personal assistants operate under baseline private computing rights, whereas enterprise financial agents, critical infrastructure automation, and physical robotics carry verifiable identity, least-privilege authorization, revocation, and independent assurance obligations.
 

@@ -1,6 +1,6 @@
 # Adversarial Red-Team Audit
 
-A ruthless, full-stack stress test of every layer in Keel: runtime code, cryptography, MCP proxying, Lean 4 formal proofs, human operators, developer workflows, institutional governance, law, economics, physical supply chains, and frontier AI.
+A ruthless, full-stack stress test of every layer in Seam: runtime code, cryptography, MCP proxying, Lean 4 formal proofs, human operators, developer workflows, institutional governance, law, economics, physical supply chains, and frontier AI.
 
 Every finding below separates three outcomes honestly:
 1. **Patched in v0.1** (concrete software and protocol fixes applied directly in [`../code/`](../code/) and [`../rule/protocol.md`](../rule/protocol.md)).
@@ -20,7 +20,7 @@ Auditing the initial v0.1 TypeScript gateway and Lean 4 kernel uncovered sixteen
 | **C-01** | **MCP JSON-RPC batch bypass** | Sending a JSON-RPC 2.0 batch array (`[{method:"tools/call",...}]`) gave `Array.method === undefined`, forwarding every batched tool call straight past authorization, budgets, and receipts. | Reject all non-plain-object payloads and JSON-RPC batch arrays fail-closed in `code/mcp.ts`. |
 | **C-02** | **Unchecked non-`tools/call` MCP methods** | `resources/read`, `prompts/get`, `resources/subscribe`, and server-initiated `sampling/createMessage` bypassed the gateway completely, while `tools/list` let compromised servers inject prompts via tool descriptions. | Enforce a strict MCP method allowlist, gate `resources/read` and `prompts/get`, block server-initiated `sampling/*` and `elicitation/*`, and support `tools/list` schema-digest pinning. |
 | **C-03** | **MCP argument aliasing and host env leak** | Tool arguments named `filepath`, `uri`, or `dest` bypassed a fixed key list, raw args were forwarded instead of canonicalized paths, and the downstream MCP subprocess inherited host `process.env` and wrong `cwd`. | Require explicit per-tool path extraction, rewrite forwarded args to canonical `resolved_resource`, pin `cwd: workspaceRoot`, and pass a minimal `env` allowlist. |
-| **C-04** | **Self-trusting CLI root key** | Defaulting `keel mcp` to trust `grant.issuer_public_key` embedded inside an untrusted `grant.json` let any attacker forge root grants. | Require explicit `--root-key` and persistent `--gateway-key` flags, never self-trusting embedded grant keys. |
+| **C-04** | **Self-trusting CLI root key** | Defaulting `seam mcp` to trust `grant.issuer_public_key` embedded inside an untrusted `grant.json` let any attacker forge root grants. | Require explicit `--root-key` and persistent `--gateway-key` flags, never self-trusting embedded grant keys. |
 | **C-05** | **Volatile restart replay** | Keeping revocations, used approval nonces, and budgets solely in RAM allowed a gateway restart to revive revoked grants, replay unexpired approvals, and reset budgets to 100%. | Add durable atomic state persistence (`stateFilePath`) reloaded on startup so revocations, nonces, and ledger balances survive restarts. |
 | **C-06** | **Dangling symlink zero-race escape** | `fs.existsSync` returns `false` on a dangling symlink (`src/out -> /tmp/outside`), letting path validation treat it as a safe new file inside `src/` while `writeFileSync` followed the symlink outside the workspace. | Walk every path segment with `lstatSync` + `readlinkSync`, reject any symlink resolving outside `workspaceRoot` or targeting sensitive files, and open files with `O_NOFOLLOW`. |
 
@@ -70,8 +70,8 @@ A machine-checked Lean 4 proof verifies the **policy state machine**, never the 
 ### 2.3 Developer Friction and Shadow Bypassing
 - **Exploit:** When a strict proxy breaks an urgent deploy, engineers edit `mcp.json` to call the downstream server directly or disable the wrapper in CI. Granting a single `run_shell` tool nullifies every file and URL check because the child shell reads `.env` and curls arbitrary hosts directly. Brittle fail-closed tool maps rot until teams replace them with wildcard `/` grants and multi-week TTLs.
 - **Architectural chisel:**
-  1. **Make bypassing impossible rather than merely against policy:** remove raw cloud/git/API credentials from developer laptops and CI runners so only the upstream credential broker and egress gateway hold live tokens (bypassing Keel returns HTTP 401).
-  2. Ship a **learn/record-and-tighten workflow** that drafts minimal grants from real task runs so adopting Keel is faster than writing manual allowlists.
+  1. **Make bypassing impossible rather than merely against policy:** remove raw cloud/git/API credentials from developer laptops and CI runners so only the upstream credential broker and egress gateway hold live tokens (bypassing Seam returns HTTP 401).
+  2. Ship a **learn/record-and-tighten workflow** that drafts minimal grants from real task runs so adopting Seam is faster than writing manual allowlists.
   3. Never claim an MCP proxy secures an unisolated shell tool: bind shell execution strictly to `S2/S3` microVMs with default-deny egress.
 
 ---
@@ -109,7 +109,7 @@ A machine-checked Lean 4 proof verifies the **policy state machine**, never the 
 ### 4.2 Lawful-Intercept Compulsion and Rubber-Stamp Certifiers
 - **Exploit:** Compelled-assistance orders target hosted gateways to silently log prompts or escrow keys. On the evaluation side, vendor-paid certifiers repeat the credit-rating / SOC 2 race to the bottom, certifying frozen marketing checkpoints while live systems drift.
 - **Architectural chisel:**
-  1. Run Keel gateways **client-side on user-owned hardware** with reproducible open-source builds and binary transparency logs so silent backdoors break checksums globally.
+  1. Run Seam gateways **client-side on user-owned hardware** with reproducible open-source builds and binary transparency logs so silent backdoors break checksums globally.
   2. Break the vendor-pays-certifier conflict via **randomized blind evaluator assignment funded from pooled fees**, **open adversarial bounties that revoke certifier accreditation after missed critical flaws**, and **runtime digest pinning** that invalidates certificates on config drift.
 
 ---

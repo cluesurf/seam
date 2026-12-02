@@ -1,6 +1,6 @@
-export const GRANT_SCHEMA_VERSION = 'keel.grant.v0.1' as const
-export const APPROVAL_SCHEMA_VERSION = 'keel.approval.v0.1' as const
-export const RECEIPT_SCHEMA_VERSION = 'keel.receipt.v0.1' as const
+export const GRANT_SCHEMA_VERSION = 'seam.grant.v0.1' as const
+export const APPROVAL_SCHEMA_VERSION = 'seam.approval.v0.1' as const
+export const RECEIPT_SCHEMA_VERSION = 'seam.receipt.v0.1' as const
 
 export const GENESIS_RECEIPT_HASH = '0'.repeat(64)
 

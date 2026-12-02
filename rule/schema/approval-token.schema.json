@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://cluesurf.github.io/keel/rule/schema/approval-token.schema.json",
+  "$id": "https://cluesurf.github.io/seam/rule/schema/approval-token.schema.json",
   "title": "ApprovalToken",
   "description": "A single-use Ed25519-signed human approval bound cryptographically to one grant, verb, resource, and canonical parameter digest.",
   "type": "object",
@@ -22,7 +22,7 @@
   "properties": {
     "schema_version": {
       "type": "string",
-      "const": "keel.approval.v0.1"
+      "const": "seam.approval.v0.1"
     },
     "approval_id": {
       "type": "string",

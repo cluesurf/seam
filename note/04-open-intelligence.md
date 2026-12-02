@@ -29,7 +29,7 @@ An intelligence commons fails if it is built as one nonprofit competitor to comm
 +------------------------------------------------------------------------+
 | 12. Individual Sovereignty   Personal AI, private memory, user control |
 | 11. Application Ecosystem    Science, code, medicine, education tools  |
-| 10. Agent Infrastructure     Keel gateways, bounded capabilities       |
+| 10. Agent Infrastructure     Seam gateways, bounded capabilities       |
 |  9. Inference Network        Local, cooperative, public, commercial    |
 |  8. Model Distribution       Signed registries, mirrors, portability   |
 |  7. Safety Evaluation        Independent evals, red teams, governance  |
@@ -277,7 +277,7 @@ The `R0-R5` risk scale increases monotonically from immediate open release (`R0`
 | --- | --- | --- | --- |
 | **R0** | Narrow utility, small educational, or legacy-equivalent models | Immediate open source | Standard manifest, license audit, checksums |
 | **R1** | General reasoning, coding, scientific, and defensive models below uplift thresholds | Open release with standard docs and evals | Independent benchmark report, model card, safety documentation |
-| **R2** | High-capability agentic or dual-use coding models with manageable deployment risk | Open release after independent capability audit | Independent pre-release capability audit, reference Keel capability gateway specs, hardened target advisories |
+| **R2** | High-capability agentic or dual-use coding models with manageable deployment risk | Open release after independent capability audit | Independent pre-release capability audit, reference Seam capability gateway specs, hardened target advisories |
 | **R3** | Frontier capabilities near red-team lift boundaries | Staged conditional release with physical and defensive mitigations | Time-boxed external red-teaming (30-90 days), staged rollout, verified physical and defensive mitigations before wider release |
 | **R4** | Verified material uplift in narrow offense-dominant bio/chem or cyber chains | Multi-institution governed access | M-of-N public-interest governance strictly decoupled from physical weight custody inside minimal SL4/SL5 air-gapped HSM-sharded enclaves (never university clusters), metered inference-only APIs, equal internal staff limits, appeals, scheduled reconsideration |
 | **R5** | Verified catastrophic autonomy or weapons uplift with no working technical or physical mitigation | Mandatory halt and non-deployment | Mandatory halt on weight release and deployment, multi-institution oversight, investment in physical bottlenecks |
@@ -360,7 +360,7 @@ Consistent with **Gap 4**, early consortium governance stays lean (small technic
 
 | Stage | Horizon | Illustrative budget | Concrete deliverables |
 | --- | --- | --- | --- |
-| Stage 1: Reference stack | 0-6 months | $10K-$150K | Portable inference protocol, signed registry, memory export, Keel permission hooks |
+| Stage 1: Reference stack | 0-6 months | $10K-$150K | Portable inference protocol, signed registry, memory export, Seam permission hooks |
 | Stage 2: Research pilot | 6-18 months | $250K-$2M | Rights-verified sample corpora, independent eval harness, university collaboration |
 | Stage 3: Federated network | 18-36 months | $2M-$20M | Multi-node cooperative inference, NAIRR/academic compute integrations |
 | Stage 4: Open model program | 3-5+ years | $20M-$500M+ | Shared foundation-model runs, reproducible checkpoints, endowment capitalization |

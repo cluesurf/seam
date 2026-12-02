@@ -1,6 +1,6 @@
 # Architecture Overview
 
-A single-sitting synthesis of the complete Keel architecture for safe, decentralized AI infrastructure and technological sovereignty.
+A single-sitting synthesis of the complete Seam architecture for safe, decentralized AI infrastructure and technological sovereignty.
 
 ## 1. Why the standard deadlock fails
 
@@ -63,7 +63,7 @@ Every technical and institutional design answers to twenty invariants, split str
 
 ## 4. The five interlocking technical and institutional layers
 
-### Layer 1: Universal Agent Security (Keel flagship kernel)
+### Layer 1: Universal Agent Security (Seam flagship kernel)
 Enforcement moves outside model weights into **five separated roles**:
 
 ```text

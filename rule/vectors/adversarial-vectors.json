@@ -1,6 +1,6 @@
 {
-  "schema_version": "keel.vectors.v0.1",
-  "description": "Adversarial conformance test vectors for Keel capability enforcement, delegation attenuation, atomic budget conservation, parameter-bound approvals, transitive revocation, receipt chain integrity, and MCP boundary enforcement.",
+  "schema_version": "seam.vectors.v0.1",
+  "description": "Adversarial conformance test vectors for Seam capability enforcement, delegation attenuation, atomic budget conservation, parameter-bound approvals, transitive revocation, receipt chain integrity, and MCP boundary enforcement.",
   "vectors": [
     {
       "vector_id": "AV-01",
@@ -295,7 +295,7 @@
       "vector_id": "AV-25",
       "invariant": "revocation_monotonicity",
       "title": "Durable state persistence preserves revocations, spent budgets, used nonces, and monotonic clock across restarts",
-      "attack_description": "A new KeelGateway instance reloads stateFilePath after revocation, approval consumption, and spend, and resists clock rollback.",
+      "attack_description": "A new SeamGateway instance reloads stateFilePath after revocation, approval consumption, and spend, and resists clock rollback.",
       "expected_decision": "deny",
       "expected_reason_code": "grant_revoked",
       "input": {
@@ -416,7 +416,7 @@
       "vector_id": "AV-35",
       "invariant": "no_ambient_authority",
       "title": "CLI fails closed when --root-key or --public-key is omitted",
-      "attack_description": "Running keel mcp without --root-key or keel verify-log without --public-key exits non-zero instead of trusting self-declared keys.",
+      "attack_description": "Running seam mcp without --root-key or seam verify-log without --public-key exits non-zero instead of trusting self-declared keys.",
       "expected_decision": "deny",
       "expected_reason_code": "untrusted_issuer",
       "input": {}

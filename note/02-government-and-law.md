@@ -162,7 +162,7 @@ Rather than assembling ad-hoc spreadsheets for every audit, treat regulatory and
   "source": "contract_security_clause_section_h4",
   "owner": "security-lead",
   "requirement": "Enforce external authorization on all privileged agent tool calls",
-  "implementation": "keel-authorization-gateway-v1",
+  "implementation": "seam-authorization-gateway-v1",
   "evidence": [
     "access-control-policy-v2",
     "differential-conformance-test-report",

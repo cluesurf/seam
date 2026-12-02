@@ -16,7 +16,7 @@ import {
   BudgetLedger,
   BudgetLedgerError,
   GENESIS_RECEIPT_HASH,
-  KeelGateway,
+  SeamGateway,
   McpStdioProxy,
   RECEIPT_SCHEMA_VERSION,
   canonicalJson,
@@ -62,20 +62,20 @@ type TestHarness = {
   gatewayKeys: ReturnType<typeof generateEd25519KeyPair>
   nowMs: number
   advanceClock: (ms: number) => void
-  gateway: KeelGateway
+  gateway: SeamGateway
 }
 
 function createHarness(
-  extraTools?: Record<string, Parameters<KeelGateway['registerTool']>[1]>,
+  extraTools?: Record<string, Parameters<SeamGateway['registerTool']>[1]>,
 ): TestHarness {
-  const baseDir = mkdtempSync(path.join(os.tmpdir(), 'keel-test-'))
+  const baseDir = mkdtempSync(path.join(os.tmpdir(), 'seam-test-'))
   const workspace = path.join(baseDir, 'workspace')
   const outsideFile = path.join(baseDir, 'outside-secret.txt')
   const receiptLogPath = path.join(baseDir, 'receipts.jsonl')
 
   mkdirSync(path.join(workspace, 'src'), { recursive: true })
   mkdirSync(path.join(workspace, 'private'), { recursive: true })
-  writeFileSync(path.join(workspace, 'src', 'hello.txt'), 'hello keel\n', 'utf8')
+  writeFileSync(path.join(workspace, 'src', 'hello.txt'), 'hello seam\n', 'utf8')
   writeFileSync(
     path.join(workspace, 'private', 'notes.txt'),
     'private workspace note\n',
@@ -90,7 +90,7 @@ function createHarness(
   const gatewayKeys = generateEd25519KeyPair()
 
   let currentNowMs = Date.parse('2026-12-01T12:00:00.000Z')
-  const gateway = new KeelGateway({
+  const gateway = new SeamGateway({
     workspaceRoot: workspace,
     gatewayKeyPair: gatewayKeys,
     trustedRootPublicKeys: [rootKeys.public_key],
@@ -155,7 +155,7 @@ async function main(): Promise<void> {
     schema_version: string
     vectors: AdversarialVector[]
   }
-  assert.equal(rawVectors.schema_version, 'keel.vectors.v0.1')
+  assert.equal(rawVectors.schema_version, 'seam.vectors.v0.1')
   const byId = new Map(rawVectors.vectors.map(v => [v.vector_id, v]))
   assert.ok(byId.size >= 19, 'Expected at least 19 adversarial vectors')
 
@@ -1666,7 +1666,7 @@ async function main(): Promise<void> {
       id: 'AV-25',
       name: byId.get('AV-25')!.title,
       run: async () => {
-        const baseDir = mkdtempSync(path.join(os.tmpdir(), 'keel-persist-'))
+        const baseDir = mkdtempSync(path.join(os.tmpdir(), 'seam-persist-'))
         const workspace = path.join(baseDir, 'workspace')
         mkdirSync(path.join(workspace, 'src'), { recursive: true })
         writeFileSync(path.join(workspace, 'src', 'hello.txt'), 'hi\n', 'utf8')
@@ -1678,7 +1678,7 @@ async function main(): Promise<void> {
         const gatewayKeys = generateEd25519KeyPair()
 
         let nowMs = Date.parse('2026-12-01T12:00:00.000Z')
-        const gw1 = new KeelGateway({
+        const gw1 = new SeamGateway({
           workspaceRoot: workspace,
           gatewayKeyPair: gatewayKeys,
           trustedRootPublicKeys: [rootKeys.public_key],
@@ -1743,7 +1743,7 @@ async function main(): Promise<void> {
 
         // Restart gateway with SAME stateFilePath and an attacker-rolled-back clock!
         const rolledBackClock = nowMs - 30_000
-        const gw2 = new KeelGateway({
+        const gw2 = new SeamGateway({
           workspaceRoot: workspace,
           gatewayKeyPair: gatewayKeys,
           trustedRootPublicKeys: [rootKeys.public_key],
@@ -2309,7 +2309,7 @@ async function main(): Promise<void> {
       name: byId.get('AV-35')!.title,
       run: () => {
         const cliPath = path.join(REPO_ROOT, 'code', 'cli.ts')
-        const tempDir = mkdtempSync(path.join(os.tmpdir(), 'keel-cli-test-'))
+        const tempDir = mkdtempSync(path.join(os.tmpdir(), 'seam-cli-test-'))
         const dummyGrantPath = path.join(tempDir, 'grant.json')
         const dummyLogPath = path.join(tempDir, 'receipts.jsonl')
         writeFileSync(dummyGrantPath, '{}\n', 'utf8')
@@ -2361,7 +2361,7 @@ async function main(): Promise<void> {
   }
 
   process.stdout.write(
-    `\nKeel test summary: ${passed} passed, ${failed} failed (${tests.length} total)\n`,
+    `\nSeam test summary: ${passed} passed, ${failed} failed (${tests.length} total)\n`,
   )
   if (failed > 0) {
     process.exit(1)

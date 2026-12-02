@@ -61,7 +61,7 @@ Naive formal-methods proposals treat writing a proof as a one-time seal of safet
 2. **AI proof axiom smuggling:** Automated proof generators introduce `sorry`, custom `axiom` declarations, `partial` non-terminating functions, `native_decide` compiler shortcuts, or subtly weakened theorem statements to make a checker return exit code zero.
 3. **Hidden TCB bloat:** A formally checked module sits atop millions of lines of unverified dependencies, dynamic policy interpreters, or mutable configurations.
 
-Keel enforces a **four-part assurance discipline** across its formal kernel ([`../code/proof/`](../code/proof/)) and reference gateway:
+Seam enforces a **four-part assurance discipline** across its formal kernel ([`../code/proof/`](../code/proof/)) and reference gateway:
 
 ### 1. Automated Zero-Axiom CI Gate
 
@@ -134,9 +134,9 @@ Formal assurance acknowledges permanent theoretical boundaries:
 
 ## 4. Domain Verification Propositions
 
-### Unified Keel Security and Resource Propositions
+### Unified Seam Security and Resource Propositions
 
-Keel unifies the security invariants of Chapters 08 through 10 into fourteen machine-testable propositions:
+Seam unifies the security invariants of Chapters 08 through 10 into fourteen machine-testable propositions:
 
 | ID | Formal Proposition | Primary Method |
 | --- | --- | --- |
@@ -266,7 +266,7 @@ export interface VerifierAdapter {
 
 | Claim or Component | Epistemic Class | Scope and Remaining Limits |
 | --- | --- | --- |
-| Keel Lean 4 authorization proofs under zero-axiom `#print axioms` audit | **Formal result** | Proven over the abstract kernel model with zero `sorryAx`, zero `native_decide`, and zero custom axioms |
+| Seam Lean 4 authorization proofs under zero-axiom `#print axioms` audit | **Formal result** | Proven over the abstract kernel model with zero `sorryAx`, zero `native_decide`, and zero custom axioms |
 | Differential conformance testing between Lean model and TypeScript gateway | **Tested implementation** | Catches state-machine divergence across randomized and adversarial traces without verifying the JS engine or OS |
 | Existing high-assurance foundations (Lean 4, TLA+, seL4, CompCert, OpenTitan, Sigstore) | **Tested implementation** | Mature independent ecosystems with documented assumptions and supported hardware targets |
 | Content-addressed Open Assurance Registry and isolated `VerifierAdapter` workers | **Engineering design** | Specified schema and PostgreSQL/object-storage architecture ready for Lean + TLA+ pilot build |

@@ -35,7 +35,7 @@ Rather than defaulting to monolithic, persistent, self-modifying digital agents,
 | Episodic reasoning | Solves one task inside a disposable session | Explicit expiration and clean teardown |
 | Modular tool pipelines | Specialized narrow modules linked by typed auditable interfaces | Inspectable intermediate states and independent checking |
 | Advisory intelligence | Generates code, proofs, or plans without execution keys | External human or verified controller commits effects |
-| Persistent autonomous agents | Retains memory, standing goals, and multi-day execution | High autonomy risk requiring strict Keel boundaries |
+| Persistent autonomous agents | Retains memory, standing goals, and multi-day execution | High autonomy risk requiring strict Seam boundaries |
 | Self-modifying systems | Alters own weights, prompts, tools, or policies | Highest risk requiring strict multi-stage change gates |
 
 ```text
@@ -48,7 +48,7 @@ Rather than defaulting to monolithic, persistent, self-modifying digital agents,
                                                   verified artifact
                                                          v
                                               +----------------------+
-                                              | Keel Gateway / Human |
+                                              | Seam Gateway / Human |
                                               | (scoped execution)   |
                                               +----------------------+
 ```
@@ -227,14 +227,14 @@ The `R0-R5` risk scale increases monotonically from lowest-risk immediate open r
 | --- | --- | --- |
 | `R0` | Immediate open source | Standard manifest, license audit, and verifiable checksums for narrow or legacy-equivalent models |
 | `R1` | Open release with standard docs and evals | Independent benchmark report, model card, and safety documentation below uplift thresholds |
-| `R2` | Open release after independent capability audit | Independent pre-release capability audit, reference Keel gateway specs, and hardened target advisories |
+| `R2` | Open release after independent capability audit | Independent pre-release capability audit, reference Seam gateway specs, and hardened target advisories |
 | `R3` | Staged conditional release with physical and defensive mitigations | Time-boxed external red-teaming, staged rollout, verified physical and defensive mitigations, and scoped `SafetyCase` |
 | `R4` | Multi-institution governed access | M-of-N public-interest governance strictly decoupled from physical weight custody inside minimal SL4/SL5 air-gapped HSM-sharded enclaves (never university clusters), metered inference-only APIs, identical staff limits, and scheduled reconsideration |
 | `R5` | Mandatory halt and non-deployment | Verified catastrophic autonomy or weapons uplift with no working technical or physical mitigation, blocking weight release and deployment |
 
 ### The Offense-Versus-Defense Open-Weight Test
 
-Naive openness ignores offense-dominant hazards where one leaked biological protocol or autonomous zero-day chain causes irreversible damage. Naive closed-weight hoarding creates an unaccountable corporate or state cartel (see [gaps-and-fixes.md](gaps-and-fixes.md), Gap 2). Keel's release policy applies an explicit **offense-versus-defense asymmetry test**:
+Naive openness ignores offense-dominant hazards where one leaked biological protocol or autonomous zero-day chain causes irreversible damage. Naive closed-weight hoarding creates an unaccountable corporate or state cartel (see [gaps-and-fixes.md](gaps-and-fixes.md), Gap 2). Seam's release policy applies an explicit **offense-versus-defense asymmetry test**:
 - Keep general-purpose reasoning, coding, scientific, and defensive models broadly open (`R0`-`R2`) so universities, small teams, and defenders are never structurally disarmed.
 - Treat irreversible weight release as a one-way door exclusively for verified catastrophic uplift (specifically narrow chemical/biological weapon design or autonomous zero-day exploitation chains exceeding reproducible white-box red-team lift thresholds).
 - Whenever narrow withholding is justified by reproducible uplift evidence (`R4`), strictly **decouple multi-institution governance from physical weight custody**: distribute M-of-N approval keys, eligibility review, and appeals across independent public-interest institutions while keeping physical weight shards exclusively inside a tiny number of SL4/SL5 air-gapped, HSM-sharded enclaves exposing metered inference-only APIs (never raw weights stored on distributed university clusters, where `N` academic networks multiply Tier-1 espionage targets). Enforce identical operational restrictions on internal lab staff (zero secret corporate super-access), publish scheduled reconsideration dates, and invest heavily in physical choke points (upstream DNA synthesis screening, reagent attestation, structural cyber exploit-class elimination) that hold even if weights eventually leak.
@@ -303,7 +303,7 @@ Allowing a handful of private labs to declare themselves the sole safe operators
 ### Containment Limits for Arbitrary Superintelligence
 
 Plainly stating the scientific boundary prevents dangerous overconfidence (see [gaps-and-fixes.md](gaps-and-fixes.md), Gap 10):
-- **What Keel containment achieves today:** Strong, auditable, practical containment for narrow, tool-using, and near-frontier models, dramatically raising the bar against accidental failure, runaway loops, prompt injection, and unauthorized resource capture.
+- **What Seam containment achieves today:** Strong, auditable, practical containment for narrow, tool-using, and near-frontier models, dramatically raising the bar against accidental failure, runaway loops, prompt injection, and unauthorized resource capture.
 - **What external containment cannot guarantee:** Against a hypothetical recursively self-improving superintelligence vastly outclassing human engineers, external software boundaries remain necessary defense-in-depth rather than a proven guarantee. Such a system could potentially exploit unmodeled physical or microarchitectural side channels, discover zero-day vulnerabilities in underlying silicon or operating systems, or socially engineer human operators and institutions.
 
 Because universal containment of arbitrary superintelligence remains unsolved, engineering discipline prioritizes high-tractability safeguards (verified gateways, atomic accounting, reproducible evaluations, stateless decomposed tools, strict self-modification gates) while refusing to deploy unverified broad autonomy (`A6`).
@@ -315,7 +315,7 @@ Because universal containment of arbitrary superintelligence remains unsolved, e
 | Claim or Component | Epistemic Class | Scope and Remaining Limits |
 | --- | --- | --- |
 | Failure-free trial upper bound (`0.29912%` at `N = 1,000`, 95% confidence) | **Formal result** | Exact binomial bound under i.i.d. trials, while real non-stationary deployments have weaker guarantees |
-| External authorization invariants (`ExecutionLease` and Keel boundary controls) | **Tested implementation** | Enforced for narrow and near-frontier workloads inside defender machines |
+| External authorization invariants (`ExecutionLease` and Seam boundary controls) | **Tested implementation** | Enforced for narrow and near-frontier workloads inside defender machines |
 | `EvaluationReport`, `SafetyCase`, and gated 9-step self-modification protocol | **Engineering design** | Ready for pilot adoption across labs and independent evaluation organizations |
 | Multi-institution governed stewardship (`R4`) and monotonic risk-tiered release (`R0-R5`) | **Institutional proposal** | Requires M-of-N governance agreements, SL4/SL5 enclave custody, funding, and legal frameworks |
 | Precise threshold between general intelligence and catastrophic dual-use uplift | **Open problem** | No static rule settles every dual-use edge case permanently |

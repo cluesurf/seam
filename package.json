@@ -1,5 +1,5 @@
 {
-  "name": "@cluesurf/keel",
+  "name": "@cluesurf/seam",
   "version": "0.1.0",
   "description": "Zero-dependency capability-bounded AI execution gateway, atomic budget ledger, hash-chained receipts, and MCP stdio proxy",
   "type": "module",
@@ -11,7 +11,7 @@
     ".": "./code/index.ts"
   },
   "bin": {
-    "keel": "./code/cli.ts"
+    "seam": "./code/cli.ts"
   },
   "scripts": {
     "test": "node --experimental-strip-types test/run.ts",

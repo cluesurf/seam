@@ -9,7 +9,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { generateEd25519KeyPair } from './crypto.ts'
-import { createSignedApprovalToken, KeelGateway } from './gateway.ts'
+import { createSignedApprovalToken, SeamGateway } from './gateway.ts'
 import { McpStdioProxy } from './mcp.ts'
 import { readReceiptsFromJsonl, verifyReceiptChain } from './receipts.ts'
 import { createLocalToolset } from './tools.ts'
@@ -17,7 +17,7 @@ import type { CapabilityGrant, KeyPair } from './types.ts'
 
 function printUsage(): void {
   const lines = [
-    'Keel CLI: Capability-Bounded AI Execution Gateway',
+    'Seam CLI: Capability-Bounded AI Execution Gateway',
     '',
     'Usage:',
     '  node --experimental-strip-types code/cli.ts demo',
@@ -55,12 +55,12 @@ function loadKeyPairFromPath(keyPath: string): KeyPair {
 }
 
 export async function runDemo(): Promise<void> {
-  const workspace = mkdtempSync(path.join(os.tmpdir(), 'keel-demo-'))
+  const workspace = mkdtempSync(path.join(os.tmpdir(), 'seam-demo-'))
   const srcDir = path.join(workspace, 'src')
   mkdirSync(srcDir, { recursive: true })
   writeFileSync(
     path.join(srcDir, 'hello.txt'),
-    'Keel separates AI intelligence from operational authority.\n',
+    'Seam separates AI intelligence from operational authority.\n',
     'utf8',
   )
   const receiptLogPath = path.join(workspace, 'receipts.jsonl')
@@ -70,7 +70,7 @@ export async function runDemo(): Promise<void> {
   const approverKeys = generateEd25519KeyPair()
   const gatewayKeys = generateEd25519KeyPair()
 
-  const gateway = new KeelGateway({
+  const gateway = new SeamGateway({
     workspaceRoot: workspace,
     gatewayKeyPair: gatewayKeys,
     trustedRootPublicKeys: [rootKeys.public_key],
@@ -83,7 +83,7 @@ export async function runDemo(): Promise<void> {
     process.stdout.write(`[${status}] ${label}: ${detail}\n`)
   }
 
-  process.stdout.write('Keel Local Gateway Demo\n')
+  process.stdout.write('Seam Local Gateway Demo\n')
   process.stdout.write(`Workspace: ${workspace}\n\n`)
 
   // 1. Issue signed root grant
@@ -376,7 +376,7 @@ function runMcp(args: string[]): void {
     ? loadKeyPairFromPath(gatewayKeyPath)
     : generateEd25519KeyPair()
 
-  const gateway = new KeelGateway({
+  const gateway = new SeamGateway({
     workspaceRoot,
     gatewayKeyPair: gatewayKeys,
     trustedRootPublicKeys: [rootKey],

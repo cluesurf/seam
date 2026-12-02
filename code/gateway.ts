@@ -46,7 +46,7 @@ import {
 
 const MAX_DELEGATION_DEPTH = 16
 const MAX_SYMLINK_HOPS = 32
-const STATE_SCHEMA_VERSION = 'keel.state.v0.1' as const
+const STATE_SCHEMA_VERSION = 'seam.state.v0.1' as const
 
 const RESERVED_CONTROL_VERBS = new Set<string>([
   'mint_grant',
@@ -73,7 +73,7 @@ export type GatewayOptions = {
   tools?: Record<string, ToolHandler>
 }
 
-export type KeelGatewayOptions = GatewayOptions
+export type SeamGatewayOptions = GatewayOptions
 
 export type AuthorizeOptions = {
   requireRegisteredTool?: boolean
@@ -344,7 +344,7 @@ export function createSignedApprovalToken(
   return signApprovalToken(unsigned, approverPrivateKeyBase64)
 }
 
-export class KeelGateway {
+export class SeamGateway {
   readonly workspaceRoot: string
   readonly ledger: BudgetLedger
   readonly receipts: ReceiptStore
@@ -463,7 +463,7 @@ export class KeelGateway {
     const raw = readFileSync(filePath, 'utf8')
     const parsed = JSON.parse(raw) as PersistedGatewayState
     if (!parsed || parsed.schema_version !== STATE_SCHEMA_VERSION) {
-      throw new Error(`Unsupported or corrupted Keel state file at ${filePath}`)
+      throw new Error(`Unsupported or corrupted Seam state file at ${filePath}`)
     }
     if (
       typeof parsed.last_timestamp_ms === 'number' &&
@@ -475,7 +475,7 @@ export class KeelGateway {
 
     const loadedGrants = new Map<string, CapabilityGrant>()
     if (!Array.isArray(parsed.grants)) {
-      throw new Error(`Invalid grants list in Keel state file at ${filePath}`)
+      throw new Error(`Invalid grants list in Seam state file at ${filePath}`)
     }
     for (const grant of parsed.grants) {
       if (
@@ -490,7 +490,7 @@ export class KeelGateway {
       }
       if (loadedGrants.has(grant.grant_id)) {
         throw new Error(
-          `Duplicate grant_id '${grant.grant_id}' in Keel state file at ${filePath}`,
+          `Duplicate grant_id '${grant.grant_id}' in Seam state file at ${filePath}`,
         )
       }
       loadedGrants.set(grant.grant_id, grant)
@@ -1704,7 +1704,7 @@ export class KeelGateway {
   }
 
   /**
-   * Enforces all 6 Keel invariants synchronously and reserves atomic budget.
+   * Enforces all 6 Seam invariants synchronously and reserves atomic budget.
    * On denial, immediately appends and returns a signed deny receipt.
    * On allow, holds a budget reservation and consumes any approval nonce;
    * caller must finalize via commitPreparedAction or releasePreparedAction.

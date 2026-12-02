@@ -167,7 +167,7 @@ Each horizon delivers concrete, testable value independently of whether later ho
 
 ### First 30 Days (Foundation)
 - Publish the fifteen-chapter architecture library, gap audit, solution-space map, and epistemic labeling policy.
-- Ship Keel Machine Authorization Protocol v0.1 ([`../rule/protocol.md`](../rule/protocol.md)), JSON Schemas, and adversarial test vectors.
+- Ship Seam Machine Authorization Protocol v0.1 ([`../rule/protocol.md`](../rule/protocol.md)), JSON Schemas, and adversarial test vectors.
 - Implement the local reference gateway, atomic budget ledger, hash-chained receipts, and MCP stdio proxy.
 - Prove all six base security invariants in pure Lean 4 with zero-axiom CI verification.
 - Build initial interactive browser demonstrations and establish first peer technical discussions.

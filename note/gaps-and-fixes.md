@@ -1,6 +1,6 @@
 # Logical Gaps and Structural Fixes
 
-An adversarial engineering audit of the original fifteen-part civilization-scale blueprint. Rather than smoothing over hard tensions or preserving wishful proposals, this document identifies **ten concrete places where naive versions fail** and documents the exact structural fixes applied throughout the Keel architecture library and implementation.
+An adversarial engineering audit of the original fifteen-part civilization-scale blueprint. Rather than smoothing over hard tensions or preserving wishful proposals, this document identifies **ten concrete places where naive versions fail** and documents the exact structural fixes applied throughout the Seam architecture library and implementation.
 
 ---
 
@@ -11,8 +11,8 @@ Many agent-security proposals warn that attackers can run unrestricted open mode
 
 **The fix applied here:**
 Split the threat model cleanly across two distinct boundaries in [08-agent-security.md](08-agent-security.md) and [09-immune-system.md](09-immune-system.md):
-- **Internal execution boundary (what Keel gateways control):** Protects machines, accounts, repositories, budgets, and infrastructure *owned or operated by defenders* from their own AI agents, hijacked agents (prompt injection), runaway subagent loops, and buggy tool calls.
-- **External adversary boundary (what Keel gateways cannot run on):** Defending against an attacker on private hardware requires hardening target systems directly: faster vulnerability discovery and patching, formally verified critical software, cryptographic authentication at every network boundary, and physical supply-chain screening (such as nucleic-acid synthesis screening for dangerous pathogens).
+- **Internal execution boundary (what Seam gateways control):** Protects machines, accounts, repositories, budgets, and infrastructure *owned or operated by defenders* from their own AI agents, hijacked agents (prompt injection), runaway subagent loops, and buggy tool calls.
+- **External adversary boundary (what Seam gateways cannot run on):** Defending against an attacker on private hardware requires hardening target systems directly: faster vulnerability discovery and patching, formally verified critical software, cryptographic authentication at every network boundary, and physical supply-chain screening (such as nucleic-acid synthesis screening for dangerous pathogens).
 
 ---
 
@@ -130,6 +130,6 @@ Treating capability sandboxes, budgets, and formal verification as a complete so
 
 **The fix applied here:**
 State the scientific boundary plainly in [10-frontier-safety.md](10-frontier-safety.md):
-- Keel's external boundaries provide **strong, practical containment for narrow, tool-using, and near-frontier AI systems** today and dramatically raise the bar against accidental failure, runaway loops, and misuse.
+- Seam's external boundaries provide **strong, practical containment for narrow, tool-using, and near-frontier AI systems** today and dramatically raise the bar against accidental failure, runaway loops, and misuse.
 - For hypothetical recursively self-improving superintelligence, external containment is **necessary defense-in-depth, never a guaranteed proof of safety**.
 - Architectural preference therefore leans strongly toward **stateless, decomposed, verifiable tool architectures** (narrow specialized modules coordinated through auditable interfaces) over monolithic, persistent, self-modifying autonomous agents.
