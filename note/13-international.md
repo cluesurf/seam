@@ -79,9 +79,9 @@ The goal is reducing coercive `D4` and `D5` choke points while preserving produc
 
 Concentrating frontier models and compute inside two or three jurisdictions turns the rest of the world into permanent tenants. Indiscriminate release of verified catastrophic capabilities creates opposite hazards. International access therefore splits by capability class:
 
-- **Broadly open access:** General assistance, education, translation, math, software development, agriculture, and defensive cybersecurity.
-- **Domain-safeguarded access:** Medical research, industrial automation, and critical infrastructure controls under engineering safety standards.
-- **Qualified and controlled access:** Frontier pretraining clusters and verified extreme dual-use uplift (`R4`-`R5` bio/cyber thresholds, detailed in [04-open-intelligence.md](04-open-intelligence.md) and [10-frontier-safety.md](10-frontier-safety.md)).
+- **Broadly open access (`R0`-`R2`):** General assistance, education, translation, math, software development, agriculture, and defensive cybersecurity.
+- **Domain-safeguarded and staged access (`R3`):** Medical research, industrial automation, and critical infrastructure controls under engineering safety standards and verified physical or defensive mitigations.
+- **Governed access and mandatory halt (`R4`-`R5`):** Verified offense-dominant bio/cyber uplift held under multi-institution `R4` governance decoupled from physical weight custody inside minimal SL4/SL5 HSM-sharded enclaves (never distributed university clusters), with `R5` reserved for mandatory halt and non-deployment (detailed in [04-open-intelligence.md](04-open-intelligence.md) and [10-frontier-safety.md](10-frontier-safety.md)).
 
 ### National AI Maturity Ladder (N0-N8)
 
@@ -146,13 +146,18 @@ Mature-node chips for power electronics, industrial controllers, and medical har
 
 ### Lawful Export-Control and Sanctions Boundaries
 
-Open-source licensing alone does not override export controls, reexport rules, sanctions, end-use restrictions, or outbound investment reviews (such as US BIS/OFAC/DDTC/CFIUS rules, EU Dual-Use Regulation 2021/821, Wassenaar coordination, and national export statutes). International infrastructure projects must execute a seven-step review pipeline (identify asset -> map jurisdictions -> classify -> screen recipients -> confirm license/exemption -> sign decision -> audit and reassess) recorded in machine-readable `TechnologyTransferReview` logs reviewed by qualified human counsel. Longer-term diplomatic reform aims for narrow, evidence-based restrictions with clear qualification pathways for civilian, educational, and defensive collaboration.
+Open-source licensing alone does not override export controls, reexport rules, sanctions, end-use restrictions, or outbound investment reviews (such as US BIS/OFAC/DDTC/CFIUS rules, BIS Foreign Direct Product Rules, IaaS KYC obligations, EU Dual-Use Regulation 2021/821, Wassenaar coordination, and national export statutes). Extraterritorial export compliance can impose $50K to $500K per year in legal overhead that crushes small open laboratories if regulated accelerators are pooled blindly across export lines. International infrastructure projects therefore pair two structural practices:
+
+1. **Jurisdiction-isolated sovereign compute islands:** Regional compute federations operate as **jurisdiction-sovereign compute islands** that share open protocols, evaluation specifications, and public `R0-R2` fundamental-research outputs without pooling export-controlled hardware or restricted weights across export boundaries.
+2. **Auditable transfer review:** Any cross-border transfer of regulated hardware, tooling, or controlled weights executes a seven-step review pipeline (identify asset -> map jurisdictions -> classify -> screen recipients -> confirm license/exemption -> sign decision -> audit and reassess) recorded in machine-readable `TechnologyTransferReview` logs reviewed by qualified human counsel.
+
+Longer-term diplomatic reform aims for narrow, evidence-based restrictions with clear fundamental-research and qualification pathways for civilian, educational, and defensive collaboration.
 
 ---
 
 ## 6. Federated Compute and Global Knowledge Commons
 
-Global compute should operate as a federation of locally governed regional networks (modeled on scientific precedents such as EuroHPC, ACCESS, Open Science Grid, EGI, GEANT, Internet2, RedCLARA, and UbuntuNet) rather than a single supranational cloud. Each `RegionalComputeProvider` publishes signed capability declarations covering accelerators, isolation profiles, data residency, compliance policies, and assurance references. Schedulers match workloads only to providers satisfying jurisdiction, export, security, and energy constraints.
+Global compute should operate as a federation of locally governed, jurisdiction-isolated regional compute islands (modeled on scientific precedents such as EuroHPC, ACCESS, Open Science Grid, EGI, GEANT, Internet2, RedCLARA, and UbuntuNet) rather than a single supranational cloud. Each `RegionalComputeProvider` publishes signed capability declarations covering accelerators, isolation profiles, data residency, export-control boundaries, compliance policies, and assurance references. Schedulers match workloads only to providers satisfying jurisdiction, export, security, and energy constraints without commingling restricted clusters across export regimes.
 
 At regional scale, an illustrative 5 MW IT-load facility (at $15M/MW hardware, $10M/MW facility, 75% load factor, 1.3 PUE, $0.09/kWh) requires roughly $125M in capital and consumes 42.7 GWh ($3.84M/year) in electricity, delivering meaningful regional autonomy without matching frontier hyperscale clusters.
 
@@ -203,7 +208,7 @@ Per [gaps-and-fixes.md](gaps-and-fixes.md) (Gap 9), cryptography proves record i
 
 ### Cross-Border Catastrophic-Risk Coordination
 
-Emergency coordination connects local operators, national authorities, and authenticated international exchanges across a six-tier severity scale (`R0` research anomaly to `R5` civilization-scale hazard) via signed `InternationalIncidentNotice` records. Consistent with [gaps-and-fixes.md](gaps-and-fixes.md) (Gap 8), international alerts convey verified evidence and protective guidance only. No international body holds a remote kill switch over another country's infrastructure, and no AI system can declare an emergency to seize authority.
+Emergency coordination connects local operators, national authorities, and authenticated international exchanges across a six-tier incident-severity scale (**`I0-I5`**, from `I0` research anomaly to `I5` civilization-scale hazard, named distinctly so it never collides with the `R0-R5` model-release risk scale) via signed `InternationalIncidentNotice` records. Consistent with [gaps-and-fixes.md](gaps-and-fixes.md) (Gap 8), international alerts convey verified evidence and protective guidance only. No international body holds a remote kill switch over another country's infrastructure, and no AI system can declare an emergency to seize authority.
 
 ---
 

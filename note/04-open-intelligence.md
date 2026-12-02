@@ -258,7 +258,7 @@ Evaluators must separate **capability**, **reliability**, and **deployment safet
 
 ---
 
-## Risk-Tiered Release Governance (R0–R5)
+## Risk-Tiered Release Governance (R0-R5)
 
 Releasing weights publicly is a **one-way door**. Once checkpoints propagate across mirrors, no organization can revoke copies or enforce behavioral guardrails on attacker-owned GPUs (Gap 1 and Gap 2). At the same time, keeping frontier intelligence permanently closed inside commercial labs produces unaccountable monopolies and disarms defenders.
 
@@ -266,29 +266,31 @@ Releasing weights publicly is a **one-way door**. Once checkpoints propagate acr
 
 Before choosing unrestricted weight release versus governed access, independent evaluators score a candidate model on whether broad access favors defenders or attackers:
 
-1. **Defense-dominant or symmetric capabilities** (general reasoning, software engineering, vulnerability patching, scientific literature synthesis, defensive network analysis): broad open release strengthens hospitals, small firms, universities, and open-source maintainers faster than withholding helps.
-2. **Offense-dominant catastrophic capabilities** (reproducible uplift for designing biological or chemical weapons, or autonomous zero-day exploitation chains where an attacker needs one unpatched surface while defenders must guard every surface): irreversible weight release creates permanent asymmetric risk.
+1. **Defense-dominant or symmetric capabilities** (general reasoning, software engineering, scientific literature synthesis, defensive network analysis): broad open release (`R0`-`R2`) strengthens hospitals, small firms, universities, and open-source maintainers faster than withholding helps.
+2. **Offense-dominant catastrophic capabilities** (reproducible uplift for designing biological or chemical weapons, or autonomous zero-day exploitation chains where finding and weaponizing a vulnerability takes minutes while patching hospitals, power grids, and legacy OT/PLCs takes weeks to months and attackers diff published patches in seconds to generate N-day exploits): irreversible weight release creates permanent asymmetric risk. Durable cyber defense cannot rely on "patch faster" alone. It requires **structural exploit-class elimination** (memory-safe languages and formal verification for internet-facing parsers and critical gateways, default-deny micro-segmentation with short-lived credentials, and automated eBPF/WAF virtual patching during patch windows) alongside keeping autonomous end-to-end exploit-chaining weights below unrestricted release.
 
-### R0–R5 Release Governance Matrix
+### R0-R5 Release Governance Matrix
+
+The `R0-R5` risk scale increases monotonically from immediate open release (`R0`) to mandatory halt (`R5`) and aligns identically with [10-frontier-safety.md](10-frontier-safety.md) (distinct from the `I0-I5` international incident-severity scale in [13-international.md](13-international.md)):
 
 | Tier | Verified capability profile | Release posture | Required safeguards |
 | --- | --- | --- | --- |
 | **R0** | Narrow utility, small educational, or legacy-equivalent models | Immediate open source | Standard manifest, license audit, checksums |
-| **R1** | General reasoning, coding, scientific, and defensive models below uplift thresholds | Default open source | Independent benchmark report, model card |
-| **R2** | High-capability agentic or dual-use coding models with manageable deployment risk | Open source with external runtime guidance | Reference Keel capability gateway specs, hardened target advisories |
-| **R3** | Uncertain frontier capabilities near red-team lift boundaries | Pre-release hold for independent evaluation | Time-boxed external red-teaming (30-90 days) before release decision |
-| **R4** | Verified material uplift in narrow offense-dominant bio/chem or cyber chains | Multi-operator public-interest governed access | Accredited researcher access, equal internal staff limits, appeals, scheduled reconsideration |
-| **R5** | Verified catastrophic autonomy or weapons uplift with no working technical or physical mitigation | No unrestricted release | Mandatory halt on weight release, multi-institution oversight, investment in physical bottlenecks |
+| **R1** | General reasoning, coding, scientific, and defensive models below uplift thresholds | Open release with standard docs and evals | Independent benchmark report, model card, safety documentation |
+| **R2** | High-capability agentic or dual-use coding models with manageable deployment risk | Open release after independent capability audit | Independent pre-release capability audit, reference Keel capability gateway specs, hardened target advisories |
+| **R3** | Frontier capabilities near red-team lift boundaries | Staged conditional release with physical and defensive mitigations | Time-boxed external red-teaming (30-90 days), staged rollout, verified physical and defensive mitigations before wider release |
+| **R4** | Verified material uplift in narrow offense-dominant bio/chem or cyber chains | Multi-institution governed access | M-of-N public-interest governance strictly decoupled from physical weight custody inside minimal SL4/SL5 air-gapped HSM-sharded enclaves (never university clusters), metered inference-only APIs, equal internal staff limits, appeals, scheduled reconsideration |
+| **R5** | Verified catastrophic autonomy or weapons uplift with no working technical or physical mitigation | Mandatory halt and non-deployment | Mandatory halt on weight release and deployment, multi-institution oversight, investment in physical bottlenecks |
 
-### Anti-Monopoly Rules for Governed Tiers (R4–R5)
+### Anti-Monopoly Rules for Governed Tiers (R4-R5)
 
 When reproducible uplift evidence justifies temporary or ongoing weight restriction, the governance regime must prevent safety claims from hardening into a private cartel:
 
-1. **Multi-operator public-interest stewardship:** Restricted models are held by an independent nonprofit or consortium and operated across multiple qualified infrastructure providers rather than one commercial vendor.
+1. **Decoupled governance and physical custody:** Multi-operator stewardship strictly decouples multi-institution **M-of-N governance** (approval keys, eligibility decisions, and oversight shared across independent public-interest institutions) from **physical weight custody**. Storing raw `R4` weights across `N` distributed university clusters multiplies Tier-1 nation-state espionage targets (`N` academic networks equal `N` chances to steal a 200 GB checkpoint). Physical weight shards therefore reside exclusively inside a minimal number of SL4/SL5 air-gapped, HSM-sharded enclaves exposing metered inference-only APIs.
 2. **Equal internal restrictions:** Lab executives, researchers, and contractors face the exact same scoped access controls, audit logs, and conflict checks as external vetted researchers. No secret corporate super-access is permitted.
 3. **Objective eligibility and appeals:** Access decisions rely on documented technical qualifications and legal safety criteria, with independent appeals so critics or economic competitors cannot be excluded ideologically.
-4. **Published reconsideration dates:** Every restriction carries a mandatory review date tied to defensive progress (such as deployment of nucleic-acid synthesis screening or formally verified software patches) so restrictions expire when the asymmetry closes.
-5. **Physical bottleneck hardening:** Because weights can eventually leak through espionage or independent reproduction, safety cannot rely solely on secrecy. Investment must prioritize physical choke points that hold even after leakage (DNA synthesis screening, lab reagent tracking, verified critical infrastructure).
+4. **Published reconsideration dates:** Every restriction carries a mandatory review date tied to defensive progress (such as deployment of upstream nucleic-acid screening or structural software hardening) so restrictions expire when the asymmetry closes.
+5. **Physical bottleneck and structural defense hardening:** Because weights can eventually leak through espionage or independent reproduction, safety cannot rely solely on secrecy. Investment must prioritize defenses that hold even after leakage: cryptographic screening attestation on DNA synthesis reagents and benchtop printer firmware, agnostic bio-resilience (wastewater metagenomics, far-UVC/HEPA air hardening, rapid surge vaccine platforms), and structural cyber exploit-class elimination (memory-safe infrastructure, default-deny micro-segmentation, and automated virtual patching).
 
 ---
 

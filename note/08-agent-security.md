@@ -53,19 +53,21 @@ Keel assumes at every interface that:
 | Threat | Mechanism | Primary Keel Control |
 | --- | --- | --- |
 | Prompt injection | Untrusted data steers model tool calls | External authorization and parameter-bound approvals |
-| Credential compromise | Model reads or exfiltrates raw secrets | Credential brokering outside model context |
+| Credential compromise | Model reads or exfiltrates raw secrets | Upstream credential brokering outside agent workspaces and developer hosts |
 | Excessive permissions | Coarse roles grant wide standing access | Single-task scoped `CapabilityGrant` |
-| Confused deputy | Authorized tool executes unintended request | Context-bound capabilities and immutable tool manifests |
+| Confused deputy | Authorized tool executes unintended request | Context-bound capabilities and digest-pinned tool manifests |
 | Privilege escalation | Subagent claims wider scope than parent | Strict delegation attenuation (`A_child ⊆ A_parent`) |
-| Data exfiltration | Sensitive files leave authorized zones | Egress allowlists and partitioned processing domains |
-| Resource exhaustion | Loop or swarm drains compute or funds | Atomic budget reservation (`B = C + R + A`) |
+| Data exfiltration | Sensitive files leave authorized zones | Irreversible session taint partitioning and egress allowlists |
+| Resource exhaustion | Loop or swarm drains compute or funds | Atomic budget reservation (`B = C + R + A`) with server-computed minimum costs |
 | Uncontrolled replication | Agent spawns unbounded workers | Provisioning authority and instance-count caps |
 | Financial misuse | Unauthorized purchases or transfers | Integer minor-unit ledgers and merchant allowlists |
+| Threshold smurfing | Many sub-threshold calls evade single-action caps | Rolling-window cumulative approval thresholds at root-grant and principal scope |
 | Physical hazard | Unsafe motion or industrial command | Independent hardware safety controllers (IEC 61508) |
-| Supply-chain compromise | Malicious dependency or tool update | Digest-pinned `ToolManifest` and signed provenance |
+| Supply-chain compromise | Malicious dependency or tool update | Digest-pinned `ToolManifest` and `tools/list` schema pinning |
 | Memory poisoning | Untrusted text persists as instruction | Provenance-tagged `MemoryRecord` with taint isolation |
 | Collusion and aggregation | Multiple agents combine small grants | Account-level and resource-owner aggregate caps |
 | Approval fatigue | User clicks through high-volume prompts | Silent bounded allowlists plus structured gateway diffs |
+| Developer proxy bypass | Engineers or scripts bypass local proxy wrapper | Upstream credential-broker enforcement (unproxied calls return HTTP 401) |
 | Deceptive reporting | Agent misstates what occurred | Independent `ActionReceipt` recorded by execution layer |
 | Institutional capture | Gateway becomes global surveillance tool | Federated trust domains with zero global personal registry |
 
@@ -104,7 +106,9 @@ Six base invariants are mechanized in Keel's Lean 4 kernel ([`../code/proof/`](.
 | Revocation monotonicity | Revoking a grant immediately invalidates the grant and every descendant in its ancestry tree |
 | Parameter-hash binding | Human approval binds to `SHA-256(RFC8785(parameters))` so arguments cannot mutate post-approval |
 | No self-escalation | Executing workloads have no transition path to mint root grants, alter policy, or edit revocations |
-| Credential non-exposure | Underlying service secrets stay inside brokers and never enter model prompts or agent workspaces |
+| Credential non-exposure | Underlying service secrets stay inside upstream credential brokers so bypassing Keel fails with HTTP 401 |
+| Durable state persistence | Revocations, consumed approval nonces, taint flags, and ledger balances persist atomically across restarts |
+| Irreversible taint partitioning | Reading any confidential resource scope permanently drops external-egress and public-write verbs for that session |
 | Idempotent settlement | Scoped idempotency keys and `unknown`-outcome reconciliation prevent duplicate external effects |
 | Independent evidence | Mediated actions emit hash-chained receipts outside the executing agent's write scope |
 | Proportionate containment | Compromised instances isolate cleanly without disabling unrelated workloads or domains |
@@ -209,13 +213,19 @@ Whenever a parent agent spawns a subordinate worker, the authorization layer ver
 
 Signed budget tokens alone fail under concurrency because parallel workers can double-spend the same balance before settlement. Keel enforces budgets inside an authoritative transactional ledger (`BudgetLedger`) using atomic reserve-execute-settle steps:
 
-1. **Reserve:** Atomically move `requested` from `available` to `reserved` inside a serialized transaction (or carve out an exclusive sub-budget for an offline/federated sub-domain).
-2. **Execute:** Run the constrained external tool outside the database transaction lock.
-3. **Settle:** Move `actual` from `reserved` to `committed` and return `reserved - actual` to `available`. On `unknown` outcome, hold the reservation pending external reconciliation rather than blindly retrying or double-spending.
+1. **Compute minimum cost and reserve:** Compute mandatory **server-side minimum costs** per verb and payload (including exact `bytes_written` before any write and `tool_calls: 1` per invocation), reject empty or zero-cost reservations (`{}`), validate all resource unit names in null-prototype maps, and atomically move `requested` from `available` to `reserved` inside a serialized transaction.
+2. **Execute:** Run the constrained external tool outside the database transaction lock using canonicalized resource targets.
+3. **Settle:** Move `actual` from `reserved` to `committed` and return `reserved - actual` to `available`. Never refund completed side effects on post-execution overruns or external tool `isError` responses after a side-effecting call has been forwarded. On `unknown` outcome, hold the reservation pending external reconciliation rather than blindly retrying or double-spending.
 
-### Transitive Revocation
+### Transitive Revocation and Durable State Persistence
 
 Every grant records its ancestor chain and revocation epoch. Revoking a parent grant invalidates all descendants on the next online check. Because distributed revocation across partitioned nodes cannot be instantaneous, offline grants carry strict short lifetimes and low impact caps, and high-consequence actions always require live authorization checks.
+
+Gateways MUST NOT hold revocations, consumed approval nonces, rolling cumulative spend totals, session taint flags, or ledger balances solely in volatile RAM. Atomic **durable state persistence** reloaded on startup ensures that crashes or restarts can never revive revoked grants, replay unexpired `ApprovalToken` nonces, clear session taint, or reset budgets back to 100%.
+
+### Irreversible Session Taint Partitioning
+
+A silent workspace allowlist still allows exfiltration if the same session can both read confidential files and write to external URLs or public pull requests. Keel enforces **irreversible session taint partitioning**: the moment a session reads a confidential resource scope, its active grant permanently sheds all external-egress and public-write verbs for the remainder of that session. Workflows that must process sensitive inputs and emit external outputs split into separate sessions bridged by a deterministic sanitizer or typed schema verifier.
 
 ---
 
@@ -230,11 +240,13 @@ Requiring human sign-off on every agent step fails in production: operators bomb
 | Irreversible or privileged actions | Production deploys, credential rotation, policy edits, large fund transfers | Dual-key independent approvers plus cooling-off window |
 | Safety-critical physical commands | Industrial actuators, medical devices, grid equipment | Qualified engineering controller plus hardware interlocks |
 
-### Parameter-Hash-Bound Approval Tokens
+### Parameter-Hash-Bound Approvals and Rolling Cumulative Thresholds
+
+Per-action approval thresholds alone are vulnerable to **threshold-smurfing ("salami") attacks**: a `$25` per-action threshold inside a `$500` grant lets a hijacked agent execute twenty silent `$24.99` transfers with zero human prompts. Keel pairs per-action caps with **rolling-window cumulative approval thresholds** tracked at the root-grant and principal level so aggregate silent spend across a window triggers human sign-off even when every individual call stays below the single-action cap.
 
 To block prompt-injection social engineering at the approval screen:
-1. **Trusted rendering:** The approval UI renders directly from the gateway's parsed canonical parameters and immutable `ToolManifest` metadata, never from free-form justification strings written by the AI.
-2. **Cryptographic parameter binding:** The human signs an `ApprovalToken` (via WebAuthn or hardware-backed key) over `paramsDigest = SHA-256(RFC8785(canonicalActionProposal))`.
+1. **Trusted rendering:** The approval UI renders directly from the gateway's parsed canonical parameters and immutable `ToolManifest` metadata, never from free-form justification strings written by the AI, and rejects opaque minified or binary blobs from single-click approval.
+2. **Cryptographic parameter binding:** The human signs an `ApprovalToken` (via WebAuthn or hardware-backed key stored outside the agent's OS user boundary) over `paramsDigest = SHA-256(RFC8785(canonicalActionProposal))`.
 3. **Strict execution match:** Before execution, the adapter recomputes `paramsDigest`. Any single-byte mutation to recipient, amount, path, or target invalidates the approval and fails closed.
 
 ```ts
@@ -270,11 +282,19 @@ Agent code, generated scripts, downloaded dependencies, and retrieved documents 
 | `S4` | High-consequence security evaluation | Dedicated physical host with strict network mediation |
 | `S5` | Frontier or hazardous research | Air-gapped hardware with manual artifact transfer |
 
-Default runtime posture denies root privileges, host filesystem mounts, container sockets, host credentials, arbitrary outbound networking, and cross-agent visibility. Filesystem adapters resolve real paths inside workspace mounts to prevent symlink escapes, path traversal, and TOCTOU races. Network gateways evaluate resolved IP addresses and redirect targets to block SSRF against cloud metadata endpoints and private subnets.
+Default runtime posture denies root privileges, host filesystem mounts, container sockets, host credentials, arbitrary outbound networking, and cross-agent visibility.
+
+Filesystem adapters MUST walk every path segment using `lstatSync` and `readlinkSync` (never trusting `existsSync`, which returns `false` on dangling symlinks pointing outside the workspace), reject any existing or dangling symlink resolving outside `workspaceRoot` or targeting sensitive files (`.env*`, `.envrc`, `.npmrc`, `.netrc`, `.git/config`, `*.key`, `*.pem`), and open files with `O_NOFOLLOW` (paired with `openat2`/`RESOLVE_BENEATH` or microVM mounts in production). Network canonicalizers MUST reject percent-encoded traversal and separator sequences (`%2e`, `%2f`, `%5c`) and embedded URL userinfo (`username:password@`) before prefix matching, then evaluate resolved IP addresses and redirect targets to block SSRF against cloud metadata endpoints and private subnets.
+
+### Making Proxy Bypass Impossible via Upstream Credential Brokers
+
+Policy-only local proxies fail under operational pressure when developers edit `mcp.json` to call downstream tools directly or grant an unisolated `run_shell` tool that reads local secrets and curls arbitrary endpoints. Production deployments enforce Keel architecturally through two rules:
+- **Upstream credential-broker enforcement:** Remove raw cloud, git, and API credentials from developer laptops, agent workspaces, and CI runners so only the upstream credential broker and egress gateway hold live tokens. Any attempt to bypass Keel directly fails closed with HTTP 401.
+- **MicroVM containment for shell tools:** Never claim an MCP stdio proxy secures an unsandboxed shell command. Bind shell execution strictly to `S2`/`S3` microVMs with default-deny egress, minimal `env` allowlists, and pinned `cwd: workspaceRoot`.
 
 ### Ten-Step Execution Lifecycle
 
-Keel wraps existing tool ecosystems (MCP, A2A, OpenAPI) through immutable digest-pinned `ToolManifest` declarations and a uniform ten-step pipeline:
+Keel wraps existing tool ecosystems (MCP, A2A, OpenAPI) through immutable digest-pinned `ToolManifest` declarations, explicit `--root-key` trust roots (never self-trusting keys embedded in untrusted grants), strict MCP method allowlists (explicitly gating `tools/call`, `resources/read`, and `prompts/get`, blocking JSON-RPC batch arrays and server-initiated `sampling/*` or `elicitation/*`, pinning `tools/list` schema digests, forwarding canonicalized `resolved_resource`, and spawning downstream servers with minimal `env` allowlists and `cwd: workspaceRoot`), and a uniform ten-step pipeline:
 
 ```text
  1. Authenticate   Verify sender mTLS/DPoP identity and active instance status

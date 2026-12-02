@@ -47,13 +47,15 @@ export class ReceiptStore {
 
     if (this.logPath && existsSync(this.logPath)) {
       const existing = readReceiptsFromJsonl(this.logPath)
-      const check = verifyReceiptChain(existing, this.gatewayKeyPair.public_key)
-      if (!check.valid) {
-        throw new Error(
-          `Existing receipt log at ${this.logPath} failed integrity check: ${check.error}`,
-        )
+      if (existing.length > 0) {
+        const check = verifyReceiptChain(existing, this.gatewayKeyPair.public_key)
+        if (!check.valid) {
+          throw new Error(
+            `Existing receipt log at ${this.logPath} failed integrity check: ${check.error}`,
+          )
+        }
+        this.records = existing
       }
-      this.records = existing
     }
   }
 
@@ -131,12 +133,31 @@ export function readReceiptsFromJsonl(filePath: string): EvidenceRecord[] {
   })
 }
 
+export type VerifyReceiptChainOptions = {
+  allowEmpty?: boolean
+}
+
 export function verifyReceiptChain(
   records: EvidenceRecord[],
   expectedGatewayPublicKey?: string,
+  options: VerifyReceiptChainOptions = {},
 ): ReceiptChainVerification {
+  const allowEmpty = options.allowEmpty ?? false
+  if (records.length === 0) {
+    if (allowEmpty) {
+      return { valid: true, checked: 0 }
+    }
+    return {
+      valid: false,
+      checked: 0,
+      error: 'Receipt chain is empty',
+    }
+  }
+
   let expectedPrevHash = GENESIS_RECEIPT_HASH
   let pinnedPublicKey = expectedGatewayPublicKey ?? null
+  const seenReceiptIds = new Set<string>()
+  let prevTimestampMs: number | null = null
 
   for (let i = 0; i < records.length; i += 1) {
     const record = records[i]
@@ -147,6 +168,46 @@ export function verifyReceiptChain(
         checked: i,
         failed_sequence: i,
         error: `Unexpected schema_version at index ${i}: ${String(record.schema_version)}`,
+      }
+    }
+
+    if (
+      typeof record.receipt_id !== 'string' ||
+      record.receipt_id.length === 0
+    ) {
+      return {
+        valid: false,
+        checked: i,
+        failed_sequence: i,
+        error: `Missing or invalid receipt_id at sequence ${i}`,
+      }
+    }
+
+    if (seenReceiptIds.has(record.receipt_id)) {
+      return {
+        valid: false,
+        checked: i,
+        failed_sequence: i,
+        error: `Duplicate receipt_id at sequence ${i}: ${record.receipt_id}`,
+      }
+    }
+    seenReceiptIds.add(record.receipt_id)
+
+    const timestampMs = Date.parse(record.timestamp)
+    if (!Number.isFinite(timestampMs)) {
+      return {
+        valid: false,
+        checked: i,
+        failed_sequence: i,
+        error: `Invalid timestamp at sequence ${i}: ${String(record.timestamp)}`,
+      }
+    }
+    if (prevTimestampMs !== null && timestampMs < prevTimestampMs) {
+      return {
+        valid: false,
+        checked: i,
+        failed_sequence: i,
+        error: `Timestamp regression at sequence ${i}: ${record.timestamp} precedes previous receipt timestamp`,
       }
     }
 
@@ -189,6 +250,7 @@ export function verifyReceiptChain(
     }
 
     expectedPrevHash = record.receipt_hash
+    prevTimestampMs = timestampMs
   }
 
   return {

@@ -25,11 +25,7 @@ export function newUuidV4(): string {
   return randomUUID()
 }
 
-/**
- * Deterministic canonical JSON serialization with recursively sorted object keys.
- * Rejects non-finite numbers and undefined object properties consistently.
- */
-export function canonicalJson(value: unknown): string {
+function canonicalizeValue(value: unknown, seen: WeakSet<object>): string {
   if (value === null) {
     return 'null'
   }
@@ -46,23 +42,40 @@ export function canonicalJson(value: unknown): string {
   if (kind === 'string') {
     return JSON.stringify(value)
   }
-  if (Array.isArray(value)) {
-    const items = value.map(item =>
-      item === undefined ? 'null' : canonicalJson(item),
-    )
-    return `[${items.join(',')}]`
-  }
   if (kind === 'object') {
-    const record = value as Record<string, unknown>
-    const keys = Object.keys(record)
-      .filter(key => record[key] !== undefined)
-      .sort()
-    const entries = keys.map(
-      key => `${JSON.stringify(key)}:${canonicalJson(record[key])}`,
-    )
-    return `{${entries.join(',')}}`
+    const obj = value as object
+    if (seen.has(obj)) {
+      throw new Error('Cannot canonicalize cyclic structure')
+    }
+    seen.add(obj)
+    try {
+      if (Array.isArray(value)) {
+        const items = value.map(item =>
+          item === undefined ? 'null' : canonicalizeValue(item, seen),
+        )
+        return `[${items.join(',')}]`
+      }
+      const record = value as Record<string, unknown>
+      const keys = Object.keys(record)
+        .filter(key => record[key] !== undefined)
+        .sort()
+      const entries = keys.map(
+        key => `${JSON.stringify(key)}:${canonicalizeValue(record[key], seen)}`,
+      )
+      return `{${entries.join(',')}}`
+    } finally {
+      seen.delete(obj)
+    }
   }
   throw new Error(`Unsupported value type in canonicalJson: ${kind}`)
+}
+
+/**
+ * Deterministic canonical JSON serialization with recursively sorted object keys.
+ * Rejects non-finite numbers, cyclic structures, and unsupported types consistently.
+ */
+export function canonicalJson(value: unknown): string {
+  return canonicalizeValue(value, new WeakSet<object>())
 }
 
 export function sha256Hex(input: string | Uint8Array): string {
@@ -134,17 +147,21 @@ export function signCapabilityGrant(
 }
 
 export function verifyCapabilityGrantSignature(grant: CapabilityGrant): boolean {
-  const { signature, ...unsigned } = grant
-  if (typeof signature !== 'string' || signature.length === 0) {
+  try {
+    const { signature, ...unsigned } = grant
+    if (typeof signature !== 'string' || signature.length === 0) {
+      return false
+    }
+    const payload = canonicalJson(unsigned)
+    return verifyPayload(
+      grant.issuer_public_key,
+      GRANT_DOMAIN_PREFIX,
+      payload,
+      signature,
+    )
+  } catch {
     return false
   }
-  const payload = canonicalJson(unsigned)
-  return verifyPayload(
-    grant.issuer_public_key,
-    GRANT_DOMAIN_PREFIX,
-    payload,
-    signature,
-  )
 }
 
 export function signApprovalToken(
@@ -161,17 +178,21 @@ export function signApprovalToken(
 }
 
 export function verifyApprovalTokenSignature(token: ApprovalToken): boolean {
-  const { signature, ...unsigned } = token
-  if (typeof signature !== 'string' || signature.length === 0) {
+  try {
+    const { signature, ...unsigned } = token
+    if (typeof signature !== 'string' || signature.length === 0) {
+      return false
+    }
+    const payload = canonicalJson(unsigned)
+    return verifyPayload(
+      token.approver_public_key,
+      APPROVAL_DOMAIN_PREFIX,
+      payload,
+      signature,
+    )
+  } catch {
     return false
   }
-  const payload = canonicalJson(unsigned)
-  return verifyPayload(
-    token.approver_public_key,
-    APPROVAL_DOMAIN_PREFIX,
-    payload,
-    signature,
-  )
 }
 
 export function computeEvidenceHash(payload: UnsignedEvidencePayload): string {
@@ -196,18 +217,22 @@ export function signEvidenceRecord(
 }
 
 export function verifyEvidenceRecordSignature(record: EvidenceRecord): boolean {
-  const { receipt_hash: receiptHash, signature, ...unsigned } = record
-  if (typeof receiptHash !== 'string' || typeof signature !== 'string') {
+  try {
+    const { receipt_hash: receiptHash, signature, ...unsigned } = record
+    if (typeof receiptHash !== 'string' || typeof signature !== 'string') {
+      return false
+    }
+    const expectedHash = computeEvidenceHash(unsigned)
+    if (expectedHash !== receiptHash) {
+      return false
+    }
+    return verifyPayload(
+      record.gateway_public_key,
+      RECEIPT_DOMAIN_PREFIX,
+      receiptHash,
+      signature,
+    )
+  } catch {
     return false
   }
-  const expectedHash = computeEvidenceHash(unsigned)
-  if (expectedHash !== receiptHash) {
-    return false
-  }
-  return verifyPayload(
-    record.gateway_public_key,
-    RECEIPT_DOMAIN_PREFIX,
-    receiptHash,
-    signature,
-  )
 }

@@ -1,4 +1,13 @@
-import { existsSync, mkdirSync, realpathSync } from 'node:fs'
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readFileSync,
+  readlinkSync,
+  realpathSync,
+  renameSync,
+  writeFileSync,
+} from 'node:fs'
 import path from 'node:path'
 import {
   digestParams,
@@ -9,10 +18,14 @@ import {
   verifyCapabilityGrantSignature,
 } from './crypto.ts'
 import {
+  assertNonNegativeSafeInteger,
+  assertValidUnitName,
   BudgetLedger,
   BudgetLedgerError,
+  createSafeResourceMap,
   resourceArrayToMap,
   resourceMapToArray,
+  type BudgetLedgerSnapshot,
 } from './ledger.ts'
 import { ReceiptStore } from './receipts.ts'
 import {
@@ -32,6 +45,8 @@ import {
 } from './types.ts'
 
 const MAX_DELEGATION_DEPTH = 16
+const MAX_SYMLINK_HOPS = 32
+const STATE_SCHEMA_VERSION = 'keel.state.v0.1' as const
 
 const RESERVED_CONTROL_VERBS = new Set<string>([
   'mint_grant',
@@ -52,8 +67,26 @@ export type GatewayOptions = {
   trustedRootPublicKeys: string[]
   trustedApproverPublicKeys?: string[]
   receiptLogPath?: string | null
+  stateFilePath?: string | null
+  cumulativeApprovalThreshold?: ResourceMap
   clock?: () => number
   tools?: Record<string, ToolHandler>
+}
+
+export type KeelGatewayOptions = GatewayOptions
+
+export type AuthorizeOptions = {
+  requireRegisteredTool?: boolean
+}
+
+type PersistedGatewayState = {
+  schema_version: typeof STATE_SCHEMA_VERSION
+  last_timestamp_ms: number
+  grants: CapabilityGrant[]
+  revoked_grants: string[]
+  used_approval_nonces: string[]
+  cumulative_spend: Record<string, ResourceMap>
+  ledger: BudgetLedgerSnapshot
 }
 
 export type IssueRootGrantInput = {
@@ -106,7 +139,7 @@ export type PreparedAction = {
   grant: CapabilityGrant | null
   resolved_resource: string | null
   canonical_resource: string | null
-  params_digest: string
+  params_digest: string | null
   approval_id: string | null
   reservation_id: string | null
   estimated_cost: ResourceMap
@@ -127,11 +160,21 @@ function isUrlResource(value: string): boolean {
 
 function canonicalizeUrl(raw: string): { origin: string; pathname: string; full: string } | null {
   try {
+    // Reject percent-encoded traversal/separator smuggling (%2e, %2f, %5c) case-insensitively.
+    if (/%(2e|2f|5c)/i.test(raw)) {
+      return null
+    }
     const parsed = new URL(raw)
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
       return null
     }
+    if (parsed.username.length > 0 || parsed.password.length > 0) {
+      return null
+    }
     const pathname = parsed.pathname || '/'
+    if (/%(2e|2f|5c)/i.test(pathname)) {
+      return null
+    }
     return {
       origin: parsed.origin,
       pathname,
@@ -168,33 +211,109 @@ function isPathInside(parentDir: string, candidate: string): boolean {
   return !relative.startsWith('..') && !path.isAbsolute(relative)
 }
 
-function hasSensitiveEnvSegment(rawOrRelative: string): boolean {
-  const segments = rawOrRelative.split(/[\\/]+/)
-  for (const segment of segments) {
-    if (/^\.env($|\.)/i.test(segment)) {
+function hasSensitiveFileSegment(rawOrRelative: string): boolean {
+  const segments = rawOrRelative
+    .split(/[\\/]+/)
+    .filter(segment => segment.length > 0)
+  for (let i = 0; i < segments.length; i += 1) {
+    const segment = segments[i]
+    const lower = segment.toLowerCase()
+    if (
+      /^\.env/i.test(segment) ||
+      lower === '.npmrc' ||
+      lower === '.netrc' ||
+      lower.endsWith('.key') ||
+      lower.endsWith('.pem') ||
+      lower === 'id_rsa' ||
+      lower === 'id_ed25519'
+    ) {
+      return true
+    }
+    if (lower === '.git' && segments[i + 1]?.toLowerCase() === 'config') {
       return true
     }
   }
   return false
 }
 
-function resolveRealPathPreservingMissing(targetPath: string): string {
-  const missingSegments: string[] = []
-  let probe = targetPath
+/**
+ * Resolves a path component-by-component via lstatSync + readlinkSync so that
+ * existing symlinks AND dangling symlinks (whose targets do not yet exist)
+ * are fully resolved against their parent directories up to MAX_SYMLINK_HOPS.
+ */
+function resolveRealPathPreservingMissing(targetPath: string): {
+  ok: boolean
+  resolved?: string
+  reason_detail?: string
+} {
+  const absTarget = path.resolve(targetPath)
+  const parsedRoot = path.parse(absTarget).root
+  let current = parsedRoot
+  const remaining = absTarget
+    .slice(parsedRoot.length)
+    .split(path.sep)
+    .filter(seg => seg.length > 0)
+  let hops = 0
 
-  while (!existsSync(probe)) {
-    const parent = path.dirname(probe)
-    if (parent === probe) {
-      break
+  while (remaining.length > 0) {
+    const segment = remaining.shift()!
+    if (segment === '.') {
+      continue
     }
-    missingSegments.unshift(path.basename(probe))
-    probe = parent
+    if (segment === '..') {
+      current = path.dirname(current)
+      continue
+    }
+    const next = path.join(current, segment)
+    let stat
+    try {
+      stat = lstatSync(next)
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code
+      if (code === 'ENOENT' || code === 'ENOTDIR') {
+        current = next
+        continue
+      }
+      return {
+        ok: false,
+        reason_detail: `Failed to inspect path component '${next}': ${String(error)}`,
+      }
+    }
+
+    if (stat.isSymbolicLink()) {
+      hops += 1
+      if (hops > MAX_SYMLINK_HOPS) {
+        return {
+          ok: false,
+          reason_detail: `Symlink resolution exceeded maximum depth (${MAX_SYMLINK_HOPS})`,
+        }
+      }
+      const linkTarget = readlinkSync(next)
+      if (linkTarget.includes('\0')) {
+        return {
+          ok: false,
+          reason_detail: 'Null byte detected in symlink target',
+        }
+      }
+      const targetIsAbs = path.isAbsolute(linkTarget)
+      const linkParsed = targetIsAbs ? path.parse(linkTarget) : null
+      const linkSegments = (
+        targetIsAbs ? linkTarget.slice(linkParsed!.root.length) : linkTarget
+      )
+        .split(/[\\/]+/)
+        .filter(seg => seg.length > 0)
+
+      if (targetIsAbs) {
+        current = linkParsed!.root
+      }
+      remaining.unshift(...linkSegments)
+      continue
+    }
+
+    current = next
   }
 
-  const realBase = existsSync(probe) ? realpathSync(probe) : probe
-  return missingSegments.length > 0
-    ? path.resolve(realBase, ...missingSegments)
-    : realBase
+  return { ok: true, resolved: path.resolve(current) }
 }
 
 function toPosixRelative(workspaceRoot: string, resolvedPath: string): string {
@@ -234,6 +353,10 @@ export class KeelGateway {
   private grants: Map<string, CapabilityGrant>
   private revokedGrants: Set<string>
   private usedApprovalNonces: Set<string>
+  private cumulativeSpend: Map<string, Map<string, number>>
+  private cumulativeApprovalThreshold: ResourceMap
+  private stateFilePath: string | null
+  private lastTimestampMs: number
   private tools: Map<string, ToolHandler>
   private clock: () => number
 
@@ -251,8 +374,40 @@ export class KeelGateway {
     this.grants = new Map()
     this.revokedGrants = new Set()
     this.usedApprovalNonces = new Set()
+    this.cumulativeSpend = new Map()
+    this.cumulativeApprovalThreshold = createSafeResourceMap()
+    if (options.cumulativeApprovalThreshold) {
+      for (const unit of Object.keys(options.cumulativeApprovalThreshold)) {
+        if (!Object.hasOwn(options.cumulativeApprovalThreshold, unit)) {
+          continue
+        }
+        assertValidUnitName(unit)
+        const limit = options.cumulativeApprovalThreshold[unit]
+        assertNonNegativeSafeInteger(
+          limit,
+          `cumulativeApprovalThreshold.${unit}`,
+        )
+        this.cumulativeApprovalThreshold[unit] = limit
+      }
+    }
+    this.stateFilePath = options.stateFilePath
+      ? path.resolve(options.stateFilePath)
+      : null
+    this.lastTimestampMs = 0
     this.tools = new Map()
     this.clock = options.clock ?? (() => Date.now())
+
+    // Initialize monotonic clock floor from any existing persisted receipts.
+    for (const record of this.receipts.getRecords()) {
+      const ts = parseTimestamp(record.timestamp)
+      if (Number.isFinite(ts) && ts > this.lastTimestampMs) {
+        this.lastTimestampMs = ts
+      }
+    }
+
+    if (this.stateFilePath && existsSync(this.stateFilePath)) {
+      this.loadPersistedState(this.stateFilePath)
+    }
 
     if (options.tools) {
       for (const [verb, handler] of Object.entries(options.tools)) {
@@ -261,8 +416,127 @@ export class KeelGateway {
     }
   }
 
+  private monotonicNowMs(): number {
+    const raw = this.clock()
+    const safe = Number.isFinite(raw) ? raw : this.lastTimestampMs
+    if (safe > this.lastTimestampMs) {
+      this.lastTimestampMs = safe
+    }
+    return this.lastTimestampMs
+  }
+
   nowIso(): string {
-    return new Date(this.clock()).toISOString()
+    return new Date(this.monotonicNowMs()).toISOString()
+  }
+
+  private persistState(): void {
+    if (!this.stateFilePath) {
+      return
+    }
+    const cumulativeObj = Object.create(null) as Record<string, ResourceMap>
+    for (const [rootId, spendMap] of this.cumulativeSpend.entries()) {
+      const unitRecord = createSafeResourceMap()
+      for (const [unit, amt] of spendMap.entries()) {
+        unitRecord[unit] = amt
+      }
+      cumulativeObj[rootId] = unitRecord
+    }
+    const snapshot: PersistedGatewayState = {
+      schema_version: STATE_SCHEMA_VERSION,
+      last_timestamp_ms: this.lastTimestampMs,
+      grants: Array.from(this.grants.values()),
+      revoked_grants: Array.from(this.revokedGrants.values()).sort(),
+      used_approval_nonces: Array.from(this.usedApprovalNonces.values()).sort(),
+      cumulative_spend: cumulativeObj,
+      ledger: this.ledger.exportSnapshot(),
+    }
+    mkdirSync(path.dirname(this.stateFilePath), { recursive: true })
+    const tmpPath = `${this.stateFilePath}.tmp`
+    writeFileSync(tmpPath, `${JSON.stringify(snapshot, null, 2)}\n`, {
+      encoding: 'utf8',
+      mode: 0o600,
+    })
+    renameSync(tmpPath, this.stateFilePath)
+  }
+
+  private loadPersistedState(filePath: string): void {
+    const raw = readFileSync(filePath, 'utf8')
+    const parsed = JSON.parse(raw) as PersistedGatewayState
+    if (!parsed || parsed.schema_version !== STATE_SCHEMA_VERSION) {
+      throw new Error(`Unsupported or corrupted Keel state file at ${filePath}`)
+    }
+    if (
+      typeof parsed.last_timestamp_ms === 'number' &&
+      Number.isFinite(parsed.last_timestamp_ms) &&
+      parsed.last_timestamp_ms > this.lastTimestampMs
+    ) {
+      this.lastTimestampMs = parsed.last_timestamp_ms
+    }
+
+    const loadedGrants = new Map<string, CapabilityGrant>()
+    if (!Array.isArray(parsed.grants)) {
+      throw new Error(`Invalid grants list in Keel state file at ${filePath}`)
+    }
+    for (const grant of parsed.grants) {
+      if (
+        !grant ||
+        typeof grant !== 'object' ||
+        grant.schema_version !== GRANT_SCHEMA_VERSION ||
+        !verifyCapabilityGrantSignature(grant)
+      ) {
+        throw new Error(
+          `Persisted grant failed integrity check in ${filePath}: ${String(grant?.grant_id)}`,
+        )
+      }
+      if (loadedGrants.has(grant.grant_id)) {
+        throw new Error(
+          `Duplicate grant_id '${grant.grant_id}' in Keel state file at ${filePath}`,
+        )
+      }
+      loadedGrants.set(grant.grant_id, grant)
+    }
+
+    const loadedRevoked = new Set<string>(
+      Array.isArray(parsed.revoked_grants) ? parsed.revoked_grants : [],
+    )
+    const loadedNonces = new Set<string>(
+      Array.isArray(parsed.used_approval_nonces)
+        ? parsed.used_approval_nonces
+        : [],
+    )
+
+    const loadedCumulative = new Map<string, Map<string, number>>()
+    if (
+      parsed.cumulative_spend &&
+      typeof parsed.cumulative_spend === 'object' &&
+      !Array.isArray(parsed.cumulative_spend)
+    ) {
+      for (const rootId of Object.keys(parsed.cumulative_spend)) {
+        if (!Object.hasOwn(parsed.cumulative_spend, rootId)) {
+          continue
+        }
+        const unitMap = new Map<string, number>()
+        const rawUnits = parsed.cumulative_spend[rootId]
+        if (rawUnits && typeof rawUnits === 'object' && !Array.isArray(rawUnits)) {
+          for (const unit of Object.keys(rawUnits)) {
+            if (!Object.hasOwn(rawUnits, unit)) {
+              continue
+            }
+            assertValidUnitName(unit)
+            const amt = rawUnits[unit]
+            assertNonNegativeSafeInteger(amt, `cumulative_spend.${rootId}.${unit}`)
+            unitMap.set(unit, amt)
+          }
+        }
+        loadedCumulative.set(rootId, unitMap)
+      }
+    }
+
+    this.ledger.loadSnapshot(parsed.ledger)
+    this.grants = loadedGrants
+    this.revokedGrants = loadedRevoked
+    this.usedApprovalNonces = loadedNonces
+    this.cumulativeSpend = loadedCumulative
   }
 
   registerTool(verb: string, handler: ToolHandler): void {
@@ -274,6 +548,69 @@ export class KeelGateway {
 
   getGrant(grantId: string): CapabilityGrant | undefined {
     return this.grants.get(grantId)
+  }
+
+  private getGrantDepth(grantId: string): number {
+    let cursor: string | null = grantId
+    const visited = new Set<string>()
+    let depth = 0
+    while (cursor !== null) {
+      if (visited.has(cursor)) {
+        return MAX_DELEGATION_DEPTH + 1
+      }
+      visited.add(cursor)
+      const grant = this.grants.get(cursor)
+      if (!grant || grant.parent_grant_id === null) {
+        return depth
+      }
+      cursor = grant.parent_grant_id
+      depth += 1
+      if (depth > MAX_DELEGATION_DEPTH) {
+        return depth
+      }
+    }
+    return depth
+  }
+
+  private getRootGrantIdFor(grant: CapabilityGrant): string {
+    const fromLedger = this.ledger.getRootGrantId(grant.grant_id)
+    if (fromLedger) {
+      return fromLedger
+    }
+    let current: CapabilityGrant = grant
+    const visited = new Set<string>([current.grant_id])
+    while (current.parent_grant_id !== null) {
+      const parent = this.grants.get(current.parent_grant_id)
+      if (!parent || visited.has(parent.grant_id)) {
+        break
+      }
+      visited.add(parent.grant_id)
+      current = parent
+    }
+    return current.grant_id
+  }
+
+  private addCumulativeSpend(rootGrantId: string, amounts: ResourceMap): void {
+    let bucket = this.cumulativeSpend.get(rootGrantId)
+    if (!bucket) {
+      bucket = new Map<string, number>()
+      this.cumulativeSpend.set(rootGrantId, bucket)
+    }
+    for (const unit of Object.keys(amounts)) {
+      if (!Object.hasOwn(amounts, unit)) {
+        continue
+      }
+      const amt = amounts[unit]
+      if (typeof amt === 'number' && Number.isSafeInteger(amt) && amt > 0) {
+        bucket.set(unit, (bucket.get(unit) ?? 0) + amt)
+      }
+    }
+  }
+
+  private getCumulativeTreeSpend(rootGrantId: string, unit: string): number {
+    const committed = this.cumulativeSpend.get(rootGrantId)?.get(unit) ?? 0
+    const activeReserved = this.ledger.getRootTreeReserved(rootGrantId, unit)
+    return committed + activeReserved
   }
 
   isGrantRevoked(grantId: string): boolean {
@@ -323,7 +660,7 @@ export class KeelGateway {
         return {
           ok: false,
           reason_code: 'resource_out_of_scope',
-          reason_detail: `Malformed URL resource: ${rawResource}`,
+          reason_detail: `Malformed or unsafe URL resource: ${rawResource}`,
         }
       }
       return {
@@ -334,11 +671,11 @@ export class KeelGateway {
       }
     }
 
-    if (hasSensitiveEnvSegment(rawResource)) {
+    if (hasSensitiveFileSegment(rawResource)) {
       return {
         ok: false,
         reason_code: 'sensitive_file_blocked',
-        reason_detail: `Access to sensitive .env file is permanently blocked: ${rawResource}`,
+        reason_detail: `Access to sensitive file is permanently blocked: ${rawResource}`,
       }
     }
 
@@ -351,7 +688,16 @@ export class KeelGateway {
       }
     }
 
-    const realTarget = resolveRealPathPreservingMissing(lexicalTarget)
+    const realCheck = resolveRealPathPreservingMissing(lexicalTarget)
+    if (!realCheck.ok || !realCheck.resolved) {
+      return {
+        ok: false,
+        reason_code: 'path_traversal_blocked',
+        reason_detail:
+          realCheck.reason_detail ?? `Failed to resolve path safely: ${rawResource}`,
+      }
+    }
+    const realTarget = realCheck.resolved
     if (!isPathInside(this.workspaceRoot, realTarget)) {
       return {
         ok: false,
@@ -361,11 +707,11 @@ export class KeelGateway {
     }
 
     const canonical = toPosixRelative(this.workspaceRoot, realTarget)
-    if (hasSensitiveEnvSegment(canonical)) {
+    if (hasSensitiveFileSegment(canonical)) {
       return {
         ok: false,
         reason_code: 'sensitive_file_blocked',
-        reason_detail: `Resolved path targets sensitive .env file: ${canonical}`,
+        reason_detail: `Resolved path targets sensitive file: ${canonical}`,
       }
     }
 
@@ -499,10 +845,26 @@ export class KeelGateway {
       }
     }
 
-    const parentThresholds = resourceArrayToMap(parent.approval_threshold)
-    const childThresholds = resourceArrayToMap(child.approval_threshold)
-    for (const [unit, parentLimit] of Object.entries(parentThresholds)) {
-      const childLimit = childThresholds[unit]
+    let parentThresholds: ResourceMap
+    let childThresholds: ResourceMap
+    try {
+      parentThresholds = resourceArrayToMap(parent.approval_threshold)
+      childThresholds = resourceArrayToMap(child.approval_threshold)
+    } catch (error) {
+      return {
+        ok: false,
+        reason_code: 'invalid_budget',
+        reason_detail: error instanceof Error ? error.message : String(error),
+      }
+    }
+    for (const unit of Object.keys(parentThresholds)) {
+      if (!Object.hasOwn(parentThresholds, unit)) {
+        continue
+      }
+      const parentLimit = parentThresholds[unit]
+      const childLimit = Object.hasOwn(childThresholds, unit)
+        ? childThresholds[unit]
+        : undefined
       if (childLimit === undefined || childLimit > parentLimit) {
         return {
           ok: false,
@@ -530,7 +892,7 @@ export class KeelGateway {
       }
     }
 
-    const now = this.clock()
+    const now = this.monotonicNowMs()
     const visited = new Set<string>()
     let current: CapabilityGrant | undefined = leaf
     let depth = 0
@@ -628,7 +990,16 @@ export class KeelGateway {
         }
       }
 
-      const atten = this.validateAttenuation(parent, current)
+      let atten: { ok: boolean; reason_code?: ReasonCode; reason_detail?: string }
+      try {
+        atten = this.validateAttenuation(parent, current)
+      } catch (error) {
+        return {
+          ok: false,
+          reason_code: 'invalid_ancestor_chain',
+          reason_detail: error instanceof Error ? error.message : String(error),
+        }
+      }
       if (!atten.ok) {
         return {
           ok: false,
@@ -654,6 +1025,9 @@ export class KeelGateway {
     if (!this.trustedRootKeys.has(input.issuer_public_key)) {
       throw new Error('Root grant issuer_public_key is not in trustedRootPublicKeys')
     }
+    if (typeof input.ttl_ms !== 'number' || !Number.isFinite(input.ttl_ms) || input.ttl_ms <= 0) {
+      throw new Error(`Root grant ttl_ms must be a finite positive number, got ${String(input.ttl_ms)}`)
+    }
     const scopeCheck = this.validateScopeList(input.resource_scopes)
     if (!scopeCheck.ok || !scopeCheck.canonicalScopes) {
       throw new Error(scopeCheck.reason_detail ?? 'Invalid root grant scopes')
@@ -664,7 +1038,10 @@ export class KeelGateway {
       }
     }
 
-    const nowMs = this.clock()
+    const budgetArray = resourceMapToArray(input.budget)
+    const thresholdArray = resourceMapToArray(input.approval_threshold ?? {})
+
+    const nowMs = this.monotonicNowMs()
     const issuedAt = new Date(nowMs).toISOString()
     const expiresAt = new Date(nowMs + input.ttl_ms).toISOString()
 
@@ -678,11 +1055,11 @@ export class KeelGateway {
       subject_public_key: input.subject_public_key ?? null,
       verbs: Array.from(new Set(input.verbs)).sort(),
       resource_scopes: scopeCheck.canonicalScopes,
-      budget: resourceMapToArray(input.budget),
+      budget: budgetArray,
       requires_approval_verbs: Array.from(
         new Set(input.requires_approval_verbs ?? []),
       ).sort(),
-      approval_threshold: resourceMapToArray(input.approval_threshold ?? {}),
+      approval_threshold: thresholdArray,
       issued_at: issuedAt,
       expires_at: expiresAt,
     }
@@ -691,9 +1068,13 @@ export class KeelGateway {
     if (!verifyCapabilityGrantSignature(grant)) {
       throw new Error('Root private key does not match issuer_public_key')
     }
+    if (this.grants.has(grant.grant_id)) {
+      throw new Error(`Duplicate grant_id generated: ${grant.grant_id}`)
+    }
 
-    this.grants.set(grant.grant_id, grant)
     this.ledger.initAccount(grant.grant_id, resourceArrayToMap(grant.budget))
+    this.grants.set(grant.grant_id, grant)
+    this.persistState()
 
     const receipt = this.receipts.append({
       timestamp: issuedAt,
@@ -717,7 +1098,8 @@ export class KeelGateway {
 
   /**
    * Registers an externally signed CapabilityGrant (for example loaded from disk in MCP mode).
-   * Validates signature, issuer trust, scopes, attenuation, and budget before accepting.
+   * Validates duplicate id, schema, timestamps, signature, issuer trust, scopes, attenuation,
+   * depth, and budget BEFORE mutating any state.
    */
   registerGrant(grant: CapabilityGrant): {
     ok: boolean
@@ -729,13 +1111,13 @@ export class KeelGateway {
       const receipt = this.receipts.append({
         timestamp: this.nowIso(),
         event_type:
-          grant.parent_grant_id === null ? 'grant_issued' : 'grant_delegated',
+          grant?.parent_grant_id === null ? 'grant_issued' : 'grant_delegated',
         decision: 'deny',
         reason_code: code,
         reason_detail: detail,
-        grant_id: grant.grant_id ?? null,
-        parent_grant_id: grant.parent_grant_id ?? null,
-        actor_id: grant.issuer_id ?? 'unknown',
+        grant_id: grant?.grant_id ?? null,
+        parent_grant_id: grant?.parent_grant_id ?? null,
+        actor_id: grant?.issuer_id ?? 'unknown',
         verb: null,
         resource: null,
         params_digest: null,
@@ -746,11 +1128,46 @@ export class KeelGateway {
       return { ok: false, reason_code: code, reason_detail: detail, receipt }
     }
 
+    if (!grant || typeof grant !== 'object' || Array.isArray(grant)) {
+      return deny('invalid_signature', 'Grant must be a non-null object')
+    }
+
+    if (grant.schema_version !== GRANT_SCHEMA_VERSION) {
+      return deny(
+        'invalid_signature',
+        `Unsupported grant schema version: ${String(grant.schema_version)}`,
+      )
+    }
+
+    if (typeof grant.grant_id !== 'string' || grant.grant_id.length === 0) {
+      return deny('invalid_signature', 'Grant is missing a valid grant_id')
+    }
+
+    if (this.grants.has(grant.grant_id) || this.ledger.hasAccount(grant.grant_id)) {
+      return deny(
+        'duplicate_grant',
+        `Grant ${grant.grant_id} is already registered`,
+      )
+    }
+
+    const issuedMs = parseTimestamp(grant.issued_at)
+    const expiresMs = parseTimestamp(grant.expires_at)
+    if (!Number.isFinite(issuedMs) || !Number.isFinite(expiresMs) || expiresMs <= issuedMs) {
+      return deny(
+        'grant_expired',
+        `Invalid grant validity window [${String(grant.issued_at)}, ${String(grant.expires_at)}]`,
+      )
+    }
+
     if (!verifyCapabilityGrantSignature(grant)) {
       return deny(
         'invalid_signature',
         `Signature verification failed for grant ${grant.grant_id}`,
       )
+    }
+
+    if (!Array.isArray(grant.verbs) || !Array.isArray(grant.resource_scopes)) {
+      return deny('invalid_signature', 'Grant verbs and resource_scopes must be arrays')
     }
 
     for (const verb of grant.verbs) {
@@ -773,8 +1190,10 @@ export class KeelGateway {
     let budgetMap: ResourceMap
     try {
       budgetMap = resourceArrayToMap(grant.budget)
+      // Validate approval_threshold syntax before mutating any state.
+      resourceArrayToMap(grant.approval_threshold ?? [])
     } catch (error) {
-      return deny('invalid_budget', String(error))
+      return deny('invalid_budget', error instanceof Error ? error.message : String(error))
     }
 
     if (grant.parent_grant_id === null) {
@@ -784,8 +1203,12 @@ export class KeelGateway {
           'Root grant issuer public key is not trusted',
         )
       }
+      try {
+        this.ledger.initAccount(grant.grant_id, budgetMap)
+      } catch (error) {
+        return deny('invalid_budget', error instanceof Error ? error.message : String(error))
+      }
       this.grants.set(grant.grant_id, grant)
-      this.ledger.initAccount(grant.grant_id, budgetMap)
     } else {
       const parentCheck = this.verifyGrantChain(grant.parent_grant_id)
       if (!parentCheck.ok || !parentCheck.grant) {
@@ -795,6 +1218,13 @@ export class KeelGateway {
         )
       }
       const parent = parentCheck.grant
+      const parentDepth = this.getGrantDepth(parent.grant_id)
+      if (parentDepth + 1 > MAX_DELEGATION_DEPTH) {
+        return deny(
+          'invalid_ancestor_chain',
+          `Delegation depth ${parentDepth + 1} exceeds maximum depth ${MAX_DELEGATION_DEPTH}`,
+        )
+      }
       const issuerAllowed =
         (parent.subject_public_key !== null &&
           grant.issuer_public_key === parent.subject_public_key) ||
@@ -805,7 +1235,15 @@ export class KeelGateway {
           'Child grant not signed by parent subject key or trusted root key',
         )
       }
-      const atten = this.validateAttenuation(parent, grant)
+      let atten: { ok: boolean; reason_code?: ReasonCode; reason_detail?: string }
+      try {
+        atten = this.validateAttenuation(parent, grant)
+      } catch (error) {
+        return deny(
+          'invalid_budget',
+          error instanceof Error ? error.message : String(error),
+        )
+      }
       if (!atten.ok) {
         return deny(
           atten.reason_code ?? 'delegation_scope_escalation',
@@ -823,6 +1261,8 @@ export class KeelGateway {
       }
       this.grants.set(grant.grant_id, grant)
     }
+
+    this.persistState()
 
     const receipt = this.receipts.append({
       timestamp: this.nowIso(),
@@ -888,6 +1328,14 @@ export class KeelGateway {
     }
     const parent = parentCheck.grant
 
+    const parentDepth = this.getGrantDepth(parent.grant_id)
+    if (parentDepth + 1 > MAX_DELEGATION_DEPTH) {
+      return deny(
+        'invalid_ancestor_chain',
+        `Delegation depth ${parentDepth + 1} exceeds maximum depth ${MAX_DELEGATION_DEPTH}`,
+      )
+    }
+
     const resolvedIssuerPubKey =
       issuerPublicKeyBase64 ?? parent.subject_public_key ?? parent.issuer_public_key
     const issuerAllowed =
@@ -919,10 +1367,14 @@ export class KeelGateway {
     }
 
     let childBudgetArray
+    let childThresholdArray
     try {
       childBudgetArray = resourceMapToArray(input.budget)
+      const defaultThresholds =
+        input.approval_threshold ?? resourceArrayToMap(parent.approval_threshold)
+      childThresholdArray = resourceMapToArray(defaultThresholds)
     } catch (error) {
-      return deny('invalid_budget', String(error))
+      return deny('invalid_budget', error instanceof Error ? error.message : String(error))
     }
 
     const inheritedApprovalVerbs = parent.requires_approval_verbs.filter(v =>
@@ -933,9 +1385,6 @@ export class KeelGateway {
         ...(input.requires_approval_verbs ?? inheritedApprovalVerbs),
       ]),
     ).sort()
-
-    const defaultThresholds =
-      input.approval_threshold ?? resourceArrayToMap(parent.approval_threshold)
 
     const unsignedChild: UnsignedCapabilityGrant = {
       schema_version: GRANT_SCHEMA_VERSION,
@@ -949,7 +1398,7 @@ export class KeelGateway {
       resource_scopes: scopeCheck.canonicalScopes,
       budget: childBudgetArray,
       requires_approval_verbs: childApprovalVerbs,
-      approval_threshold: resourceMapToArray(defaultThresholds),
+      approval_threshold: childThresholdArray,
       issued_at: this.nowIso(),
       expires_at: input.expires_at,
     }
@@ -962,7 +1411,15 @@ export class KeelGateway {
       )
     }
 
-    const atten = this.validateAttenuation(parent, signedChild)
+    let atten: { ok: boolean; reason_code?: ReasonCode; reason_detail?: string }
+    try {
+      atten = this.validateAttenuation(parent, signedChild)
+    } catch (error) {
+      return deny(
+        'invalid_budget',
+        error instanceof Error ? error.message : String(error),
+      )
+    }
     if (!atten.ok) {
       return deny(
         atten.reason_code ?? 'delegation_scope_escalation',
@@ -985,6 +1442,7 @@ export class KeelGateway {
     }
 
     this.grants.set(signedChild.grant_id, signedChild)
+    this.persistState()
 
     const receipt = this.receipts.append({
       timestamp: this.nowIso(),
@@ -1021,6 +1479,7 @@ export class KeelGateway {
     reason = 'revoked_by_operator',
   ): EvidenceRecord {
     this.revokedGrants.add(grantId)
+    this.persistState()
     const grant = this.grants.get(grantId)
     return this.receipts.append({
       timestamp: this.nowIso(),
@@ -1040,6 +1499,81 @@ export class KeelGateway {
     })
   }
 
+  private computeEffectiveCost(
+    verb: string,
+    params: Record<string, unknown>,
+    callerEstimatedCost?: ResourceMap,
+  ): { ok: boolean; cost?: ResourceMap; reason_detail?: string } {
+    const serverMin = createSafeResourceMap()
+    serverMin.tool_calls = 1
+    if (verb === 'write_file' && typeof params.content === 'string') {
+      const byteLength = Buffer.byteLength(params.content, 'utf8')
+      if (byteLength > 0) {
+        serverMin.bytes_written = byteLength
+      }
+    }
+
+    if (callerEstimatedCost === undefined) {
+      return { ok: true, cost: serverMin }
+    }
+
+    if (
+      callerEstimatedCost === null ||
+      typeof callerEstimatedCost !== 'object' ||
+      Array.isArray(callerEstimatedCost)
+    ) {
+      return {
+        ok: false,
+        reason_detail: 'estimated_cost must be a plain object',
+      }
+    }
+
+    const callerKeys = Object.keys(callerEstimatedCost)
+    if (callerKeys.length === 0) {
+      return {
+        ok: false,
+        reason_detail: 'Empty estimated_cost {} is rejected (zero-cost bypass blocked)',
+      }
+    }
+
+    const merged = createSafeResourceMap()
+    for (const unit of Object.keys(serverMin)) {
+      merged[unit] = serverMin[unit]
+    }
+
+    let positiveCallerUnits = 0
+    for (const unit of callerKeys) {
+      if (!Object.hasOwn(callerEstimatedCost, unit)) {
+        continue
+      }
+      try {
+        assertValidUnitName(unit)
+        const amount = callerEstimatedCost[unit]
+        assertNonNegativeSafeInteger(amount, `estimated_cost.${unit}`)
+        if (amount > 0) {
+          positiveCallerUnits += 1
+        }
+        const minAmt = Object.hasOwn(merged, unit) ? merged[unit] : 0
+        merged[unit] = Math.max(minAmt, amount)
+      } catch (error) {
+        return {
+          ok: false,
+          reason_detail: error instanceof Error ? error.message : String(error),
+        }
+      }
+    }
+
+    if (positiveCallerUnits === 0) {
+      return {
+        ok: false,
+        reason_detail:
+          'All-zero estimated_cost is rejected (zero-cost bypass blocked)',
+      }
+    }
+
+    return { ok: true, cost: merged }
+  }
+
   private requiresApproval(
     grant: CapabilityGrant,
     verb: string,
@@ -1049,9 +1583,29 @@ export class KeelGateway {
       return true
     }
     const thresholds = resourceArrayToMap(grant.approval_threshold)
-    for (const [unit, threshold] of Object.entries(thresholds)) {
-      const cost = estimatedCost[unit] ?? 0
-      if (cost > threshold) {
+    // Merge any gateway-level cumulative thresholds (strictest limit wins).
+    for (const unit of Object.keys(this.cumulativeApprovalThreshold)) {
+      if (!Object.hasOwn(this.cumulativeApprovalThreshold, unit)) {
+        continue
+      }
+      const gwLimit = this.cumulativeApprovalThreshold[unit]
+      if (!Object.hasOwn(thresholds, unit) || gwLimit < thresholds[unit]) {
+        thresholds[unit] = gwLimit
+      }
+    }
+
+    const rootGrantId = this.getRootGrantIdFor(grant)
+    for (const unit of Object.keys(thresholds)) {
+      if (!Object.hasOwn(thresholds, unit)) {
+        continue
+      }
+      const threshold = thresholds[unit]
+      const cost = Object.hasOwn(estimatedCost, unit) ? estimatedCost[unit] : 0
+      if (cost <= 0) {
+        continue
+      }
+      const priorSpend = this.getCumulativeTreeSpend(rootGrantId, unit)
+      if (cost > threshold || priorSpend + cost > threshold) {
         return true
       }
     }
@@ -1097,7 +1651,7 @@ export class KeelGateway {
       }
     }
 
-    const now = this.clock()
+    const now = this.monotonicNowMs()
     const issuedMs = parseTimestamp(token.issued_at)
     const expiresMs = parseTimestamp(token.expires_at)
     if (
@@ -1155,11 +1709,19 @@ export class KeelGateway {
    * On allow, holds a budget reservation and consumes any approval nonce;
    * caller must finalize via commitPreparedAction or releasePreparedAction.
    */
-  authorizeAndReserve(request: ActionRequest): PreparedAction {
-    const paramsDigest = digestParams(request.params ?? {})
-    const estimatedCost: ResourceMap = request.estimated_cost ?? {
-      tool_calls: 1,
+  authorizeAndReserve(
+    request: ActionRequest,
+    options: AuthorizeOptions = {},
+  ): PreparedAction {
+    let paramsDigest: string | null = null
+    let paramsError: string | null = null
+    try {
+      paramsDigest = digestParams(request.params ?? {})
+    } catch (error) {
+      paramsError = error instanceof Error ? error.message : String(error)
     }
+
+    let estimatedCost: ResourceMap = createSafeResourceMap()
 
     const fail = (
       code: ReasonCode,
@@ -1196,6 +1758,18 @@ export class KeelGateway {
         estimated_cost: estimatedCost,
         receipt,
       }
+    }
+
+    if (paramsError !== null || paramsDigest === null) {
+      const knownGrant = request.grant_id
+        ? (this.grants.get(request.grant_id) ?? null)
+        : null
+      return fail(
+        'invalid_params',
+        `Action params cannot be canonicalized: ${paramsError ?? 'invalid params'}`,
+        knownGrant,
+        null,
+      )
     }
 
     // Invariant 6: No self-escalation via tool execution.
@@ -1243,7 +1817,17 @@ export class KeelGateway {
       )
     }
 
-    // Invariant 2: Canonical path/resource resolution + traversal & .env protection + scope match.
+    // Verify tool registration BEFORE consuming approval nonce or reserving budget.
+    if (options.requireRegisteredTool && !this.tools.has(request.verb)) {
+      return fail(
+        'unknown_tool',
+        `No local tool handler registered for verb '${request.verb}'`,
+        grant,
+        null,
+      )
+    }
+
+    // Invariant 2: Canonical path/resource resolution + traversal & sensitive file protection + scope match.
     const resourceCheck = this.resolveWorkspaceResource(request.resource)
     if (!resourceCheck.ok || !resourceCheck.resolved || !resourceCheck.canonical) {
       return fail(
@@ -1269,7 +1853,23 @@ export class KeelGateway {
       )
     }
 
-    // Invariant 5: Parameter-hash-bound external human approval.
+    // Compute server-enforced mandatory minimum costs and reject zero-cost / prototype-polluted maps.
+    const costCheck = this.computeEffectiveCost(
+      request.verb,
+      request.params ?? {},
+      request.estimated_cost,
+    )
+    if (!costCheck.ok || !costCheck.cost) {
+      return fail(
+        'invalid_budget',
+        costCheck.reason_detail ?? 'Invalid estimated_cost',
+        grant,
+        resourceCheck.canonical,
+      )
+    }
+    estimatedCost = costCheck.cost
+
+    // Invariant 5: Parameter-hash-bound external human approval (including cumulative salami thresholds).
     const needsApproval = this.requiresApproval(
       grant,
       request.verb,
@@ -1315,6 +1915,8 @@ export class KeelGateway {
       this.usedApprovalNonces.add(request.approval.nonce)
     }
 
+    this.persistState()
+
     return {
       allowed: true,
       reason_code: 'ok',
@@ -1337,20 +1939,90 @@ export class KeelGateway {
     if (!prepared.allowed || !prepared.reservation_id || !prepared.grant) {
       throw new Error('Cannot commit a denied or unreserved action')
     }
-    const resolvedActual: ResourceMap = {}
-    for (const [unit, reservedAmt] of Object.entries(prepared.estimated_cost)) {
-      resolvedActual[unit] =
-        actualCost && actualCost[unit] !== undefined
-          ? actualCost[unit]
-          : reservedAmt
+
+    const resolvedActual = createSafeResourceMap()
+    const cumulativeDelta = createSafeResourceMap()
+    const overruns: string[] = []
+
+    for (const unit of Object.keys(prepared.estimated_cost)) {
+      if (!Object.hasOwn(prepared.estimated_cost, unit)) {
+        continue
+      }
+      const reservedAmt = prepared.estimated_cost[unit]
+      if (actualCost && Object.hasOwn(actualCost, unit) && actualCost[unit] !== undefined) {
+        const reported = actualCost[unit]
+        assertValidUnitName(unit)
+        assertNonNegativeSafeInteger(reported, `actualCost.${unit}`)
+        if (reported > reservedAmt) {
+          overruns.push(`${unit} actual ${reported} > reserved ${reservedAmt}`)
+          // Commit full reserved amount (zero refund for overrun side effect).
+          resolvedActual[unit] = reservedAmt
+          cumulativeDelta[unit] = reported
+        } else {
+          resolvedActual[unit] = reported
+          cumulativeDelta[unit] = reported
+        }
+      } else {
+        resolvedActual[unit] = reservedAmt
+        cumulativeDelta[unit] = reservedAmt
+      }
     }
+
+    // Inspect any additional units reported in actualCost that were not reserved.
+    if (actualCost) {
+      for (const unit of Object.keys(actualCost)) {
+        if (!Object.hasOwn(actualCost, unit) || Object.hasOwn(prepared.estimated_cost, unit)) {
+          continue
+        }
+        const reported = actualCost[unit]
+        if (reported === undefined) {
+          continue
+        }
+        assertValidUnitName(unit)
+        assertNonNegativeSafeInteger(reported, `actualCost.${unit}`)
+        if (reported > 0) {
+          overruns.push(`${unit} actual ${reported} > reserved 0`)
+          cumulativeDelta[unit] = reported
+        }
+      }
+    }
+
     const committed = this.ledger.commit(prepared.reservation_id, resolvedActual)
+    const rootGrantId = this.getRootGrantIdFor(prepared.grant)
+    this.addCumulativeSpend(rootGrantId, cumulativeDelta)
+    this.persistState()
+
+    // Re-check revocation before issuing an allow receipt (never refund already-executed side effects).
+    if (this.isGrantRevoked(prepared.grant.grant_id)) {
+      const isSelf = this.revokedGrants.has(prepared.grant.grant_id)
+      const reasonCode: ReasonCode = isSelf ? 'grant_revoked' : 'ancestor_revoked'
+      return this.receipts.append({
+        timestamp: this.nowIso(),
+        event_type: 'action_decision',
+        decision: 'deny',
+        reason_code: reasonCode,
+        reason_detail: `Grant ${prepared.grant.grant_id} was revoked before action commit`,
+        grant_id: prepared.grant.grant_id,
+        parent_grant_id: prepared.grant.parent_grant_id,
+        actor_id: prepared.grant.subject_id,
+        verb,
+        resource: prepared.canonical_resource,
+        params_digest: prepared.params_digest,
+        approval_id: prepared.approval_id,
+        budget_reserved: resourceMapToArray(prepared.estimated_cost),
+        budget_committed: resourceMapToArray(committed),
+      })
+    }
+
+    const hasOverrun = overruns.length > 0
     return this.receipts.append({
       timestamp: this.nowIso(),
       event_type: 'action_decision',
       decision: 'allow',
-      reason_code: 'ok',
-      reason_detail: `Executed '${verb}' within capability bounds`,
+      reason_code: hasOverrun ? 'accounting_overrun' : 'ok',
+      reason_detail: hasOverrun
+        ? `Executed '${verb}' with accounting overrun (no refund issued): ${overruns.join('; ')}`
+        : `Executed '${verb}' within capability bounds`,
       grant_id: prepared.grant.grant_id,
       parent_grant_id: prepared.grant.parent_grant_id,
       actor_id: prepared.grant.subject_id,
@@ -1371,6 +2043,7 @@ export class KeelGateway {
   ): EvidenceRecord {
     if (prepared.reservation_id) {
       this.ledger.release(prepared.reservation_id)
+      this.persistState()
     }
     return this.receipts.append({
       timestamp: this.nowIso(),
@@ -1395,7 +2068,9 @@ export class KeelGateway {
    * commits actual usage (refunding unused remainder), and returns the signed receipt.
    */
   async executeAction(request: ActionRequest): Promise<ActionExecutionResult> {
-    const prepared = this.authorizeAndReserve(request)
+    const prepared = this.authorizeAndReserve(request, {
+      requireRegisteredTool: true,
+    })
     if (!prepared.allowed) {
       if (!prepared.receipt) {
         throw new Error('Denied authorization must always emit a signed receipt')
@@ -1436,9 +2111,17 @@ export class KeelGateway {
         request.verb,
         result.actualCost,
       )
+      if (receipt.decision === 'deny') {
+        return {
+          allowed: false,
+          reason_code: receipt.reason_code,
+          reason_detail: receipt.reason_detail,
+          receipt,
+        }
+      }
       return {
         allowed: true,
-        reason_code: 'ok',
+        reason_code: receipt.reason_code,
         reason_detail: receipt.reason_detail,
         receipt,
         output: result.output,

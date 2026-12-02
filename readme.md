@@ -19,6 +19,7 @@ An open architecture, formal specification, and zero-dependency TypeScript + Lea
 - **Architecture library:** [`note/readme.md`](note/readme.md) ·
   [Overview](note/overview.md) ·
   [Gaps and Fixes](note/gaps-and-fixes.md) ·
+  [Red-Team Audit](note/red-team.md) ·
   [Solution Space](note/solution-space.md)
 - **Protocol specification:** [`rule/protocol.md`](rule/protocol.md) ·
   [JSON Schemas](rule/schema/) ·
@@ -124,6 +125,7 @@ Every chapter documents concrete schemas, mechanisms, failure scenarios, and exp
 | --- | --- |
 | [Overview](note/overview.md) | Single-sitting synthesis of the five power axes, twenty invariants, and execution loop |
 | [Gaps and Fixes](note/gaps-and-fixes.md) | Audit of ten broken assumptions and the structural fixes applied across the library |
+| [Red-Team Audit](note/red-team.md) | Full-stack adversarial stress test across code, humans, institutions, law, economy, and frontier AI |
 | [Solution Space](note/solution-space.md) | Comparative matrix of competing and complementary approaches across every layer |
 | [01 Institutions](note/01-institutions.md) | Legal staging, separated roles, exit-first anti-capture governance, funding bounds |
 | [02 Government and Law](note/02-government-and-law.md) | Twelve parallel adoption pathways, procurement acceptance tests, rulemaking, local pilots |

@@ -1,4 +1,10 @@
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -7,7 +13,7 @@ import { createSignedApprovalToken, KeelGateway } from './gateway.ts'
 import { McpStdioProxy } from './mcp.ts'
 import { readReceiptsFromJsonl, verifyReceiptChain } from './receipts.ts'
 import { createLocalToolset } from './tools.ts'
-import type { CapabilityGrant } from './types.ts'
+import type { CapabilityGrant, KeyPair } from './types.ts'
 
 function printUsage(): void {
   const lines = [
@@ -16,10 +22,36 @@ function printUsage(): void {
     'Usage:',
     '  node --experimental-strip-types code/cli.ts demo',
     '  node --experimental-strip-types code/cli.ts keygen [--out <dir>]',
-    '  node --experimental-strip-types code/cli.ts verify-log <receipts.jsonl> [--public-key <base64>]',
-    '  node --experimental-strip-types code/cli.ts mcp --grant <grant.json> [--workspace <dir>] [--log <receipts.jsonl>] [--approver-key <base64>] -- <cmd> [args...]',
+    '  node --experimental-strip-types code/cli.ts verify-log <receipts.jsonl> --public-key <base64>',
+    '  node --experimental-strip-types code/cli.ts mcp --grant <grant.json> --root-key <base64> [--gateway-key <dir-or-json>] [--state <state.json>] [--workspace <dir>] [--log <receipts.jsonl>] [--approver-key <base64>] [--pinned-tools-digest <sha256>] -- <cmd> [args...]',
   ]
   process.stdout.write(`${lines.join('\n')}\n`)
+}
+
+function loadKeyPairFromPath(keyPath: string): KeyPair {
+  const resolved = path.resolve(keyPath)
+  const stat = statSync(resolved)
+  if (stat.isDirectory()) {
+    const public_key = readFileSync(path.join(resolved, 'public.key'), 'utf8').trim()
+    const private_key = readFileSync(path.join(resolved, 'private.key'), 'utf8').trim()
+    if (!public_key || !private_key) {
+      throw new Error(`Invalid keypair directory: ${resolved}`)
+    }
+    return { public_key, private_key }
+  }
+  const parsed = JSON.parse(readFileSync(resolved, 'utf8')) as Partial<KeyPair>
+  if (
+    typeof parsed.public_key !== 'string' ||
+    parsed.public_key.length === 0 ||
+    typeof parsed.private_key !== 'string' ||
+    parsed.private_key.length === 0
+  ) {
+    throw new Error(`Invalid keypair JSON file: ${resolved}`)
+  }
+  return {
+    public_key: parsed.public_key,
+    private_key: parsed.private_key,
+  }
 }
 
 export async function runDemo(): Promise<void> {
@@ -63,7 +95,7 @@ export async function runDemo(): Promise<void> {
       subject_public_key: parentAgentKeys.public_key,
       verbs: ['read_file', 'write_file', 'run_test', 'request_external_access'],
       resource_scopes: ['src', 'https://api.example.com/v1/'],
-      budget: { usd_cents: 100, tool_calls: 10 },
+      budget: { usd_cents: 100, tool_calls: 10, bytes_written: 4096 },
       requires_approval_verbs: ['request_external_access'],
       ttl_ms: 60_000,
     },
@@ -72,7 +104,7 @@ export async function runDemo(): Promise<void> {
   out(
     '1. Root grant issued',
     'OK',
-    `grant=${rootGrant.grant_id} budget={usd_cents:100, tool_calls:10}`,
+    `grant=${rootGrant.grant_id} budget={usd_cents:100, tool_calls:10, bytes_written:4096}`,
   )
 
   // 2. Delegate attenuated child grant
@@ -83,7 +115,7 @@ export async function runDemo(): Promise<void> {
       subject_id: 'worker_agent',
       verbs: ['read_file', 'write_file', 'request_external_access'],
       resource_scopes: ['src', 'https://api.example.com/v1/status'],
-      budget: { usd_cents: 30, tool_calls: 4 },
+      budget: { usd_cents: 30, tool_calls: 4, bytes_written: 1024 },
       expires_at: childExpiry,
     },
     parentAgentKeys.private_key,
@@ -96,7 +128,7 @@ export async function runDemo(): Promise<void> {
   out(
     '2. Attenuated child delegated',
     'OK',
-    `child=${childGrant.grant_id} budget={usd_cents:30, tool_calls:4}`,
+    `child=${childGrant.grant_id} budget={usd_cents:30, tool_calls:4, bytes_written:1024}`,
   )
 
   // 3. Allowed workspace read + write
@@ -285,6 +317,12 @@ function runVerifyLog(args: string[]): void {
   if (pkIdx !== -1 && args[pkIdx + 1]) {
     publicKey = args[pkIdx + 1]
   }
+  if (!publicKey) {
+    process.stderr.write(
+      'Missing required --public-key <base64> option (silent TOFU verification is disabled)\n',
+    )
+    process.exit(1)
+  }
   const records = readReceiptsFromJsonl(path.resolve(filePath))
   const result = verifyReceiptChain(records, publicKey)
   process.stdout.write(`${JSON.stringify(result, null, 2)}\n`)
@@ -308,6 +346,13 @@ function runMcp(args: string[]): void {
     process.stderr.write('Missing required --grant <grant.json> option\n')
     process.exit(1)
   }
+  const rootKey = readFlag('--root-key')
+  if (!rootKey) {
+    process.stderr.write(
+      'Missing required --root-key <base64> option (cannot trust grant self-declared issuer key)\n',
+    )
+    process.exit(1)
+  }
   if (downstream.length === 0) {
     process.stderr.write('Missing downstream MCP server command after --\n')
     process.exit(1)
@@ -320,22 +365,38 @@ function runMcp(args: string[]): void {
   const receiptLogPath = readFlag('--log')
     ? path.resolve(readFlag('--log') as string)
     : null
+  const stateFilePath = readFlag('--state')
+    ? path.resolve(readFlag('--state') as string)
+    : null
   const approverKey = readFlag('--approver-key')
-  const rootKey = readFlag('--root-key') ?? grant.issuer_public_key
+  const gatewayKeyPath = readFlag('--gateway-key')
+  const pinnedToolsDigest = readFlag('--pinned-tools-digest')
 
-  const gatewayKeys = generateEd25519KeyPair()
+  const gatewayKeys = gatewayKeyPath
+    ? loadKeyPairFromPath(gatewayKeyPath)
+    : generateEd25519KeyPair()
+
   const gateway = new KeelGateway({
     workspaceRoot,
     gatewayKeyPair: gatewayKeys,
     trustedRootPublicKeys: [rootKey],
     trustedApproverPublicKeys: approverKey ? [approverKey] : [],
     receiptLogPath,
+    stateFilePath,
   })
 
-  const reg = gateway.registerGrant(grant)
-  if (!reg.ok) {
+  const existingGrant = gateway.getGrant(grant.grant_id)
+  if (!existingGrant) {
+    const reg = gateway.registerGrant(grant)
+    if (!reg.ok) {
+      process.stderr.write(
+        `Failed to register grant (${reg.reason_code}): ${reg.reason_detail}\n`,
+      )
+      process.exit(1)
+    }
+  } else if (existingGrant.signature !== grant.signature) {
     process.stderr.write(
-      `Failed to register grant (${reg.reason_code}): ${reg.reason_detail}\n`,
+      `Persisted grant ${grant.grant_id} does not match provided grant file\n`,
     )
     process.exit(1)
   }
@@ -345,6 +406,7 @@ function runMcp(args: string[]): void {
     grantId: grant.grant_id,
     command: downstream[0],
     args: downstream.slice(1),
+    pinnedToolsDigest,
   })
   proxy.start()
 }

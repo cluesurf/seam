@@ -94,6 +94,10 @@ export type ReasonCode =
   | 'self_escalation_blocked'
   | 'unknown_tool'
   | 'execution_error'
+  | 'invalid_params'
+  | 'duplicate_grant'
+  | 'accounting_overrun'
+  | 'schema_tamper_detected'
 
 export type UnsignedEvidencePayload = {
   schema_version: typeof RECEIPT_SCHEMA_VERSION

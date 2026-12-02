@@ -7,13 +7,14 @@ A complete open-source reference architecture for separating AI intelligence fro
 | If you have... | Read |
 | --- | --- |
 | **5 minutes** | [overview.md](overview.md) |
-| **20 minutes (skeptical engineer)** | [overview.md](overview.md) -> [gaps-and-fixes.md](gaps-and-fixes.md) -> [08-agent-security.md](08-agent-security.md) -> [../rule/protocol.md](../rule/protocol.md) |
+| **20 minutes (skeptical engineer)** | [overview.md](overview.md) -> [red-team.md](red-team.md) -> [gaps-and-fixes.md](gaps-and-fixes.md) -> [08-agent-security.md](08-agent-security.md) -> [../rule/protocol.md](../rule/protocol.md) |
 | **30 minutes (policy or institutional lead)** | [overview.md](overview.md) -> [solution-space.md](solution-space.md) -> [01-institutions.md](01-institutions.md) -> [02-government-and-law.md](02-government-and-law.md) -> [03-anti-capture.md](03-anti-capture.md) |
 | **Deep study** | Read chapters `01` through `15` in order. Each chapter states its mechanisms, concrete schemas, failure modes, and unresolved boundaries. |
 
 ## Base Reference Documents
 
 - [overview.md](overview.md): Single-sitting synthesis of the five power axes, twenty invariants, five interlocking layers, and standalone-value sequencing
+- [red-team.md](red-team.md): Full-stack adversarial stress test across code, cryptography, MCP, humans, institutions, government, economics, physical choke points, and frontier AI
 - [gaps-and-fixes.md](gaps-and-fixes.md): Critical audit of ten logical gaps and unworkable assumptions found in naive decentralization and safety proposals, with explicit structural fixes
 - [solution-space.md](solution-space.md): Complete map of competing and complementary candidate solutions across every technical, economic, legal, and geopolitical layer
 

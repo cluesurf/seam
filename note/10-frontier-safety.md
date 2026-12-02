@@ -53,6 +53,15 @@ Rather than defaulting to monolithic, persistent, self-modifying digital agents,
                                               +----------------------+
 ```
 
+### Defenses Against Steganographic and Stigmergic Bypasses
+
+Even when an agent is denied raw network access, it can still encode confidential information inside permitted natural-language PR comments, variable names, whitespace, or allowlisted queries at 2 to 10 bits per token. Similarly, stateless decomposed modules can reconstruct persistent cross-session memory by planting cues inside shared git commits, issue comments, or test fixtures (stigmergy). High-assurance pipelines therefore enforce three structural controls:
+- **Irreversible taint-isolated sessions:** Once a session reads a confidential resource scope, its capability grant permanently sheds all external-egress and public-write verbs so secret-reading and external-writing must run in separate sessions bridged by a deterministic sanitizer.
+- **Tightly typed non-free-text intermediate artifacts:** Constrain inter-module handoffs to machine-checkable schemas (AST diffs, formal proof terms, fixed enums, canonical records) rather than unconstrained prose channels.
+- **Independent fresh-context diff verification:** Run a separate verifier over final diffs to flag dead code, unexpected comments, suspicious whitespace, or out-of-scope edits before merge or execution.
+
+**Hard constraint:** Zero-leakage steganography prevention over unconstrained natural language is mathematically impossible without destroying expressiveness. Taint partitioning and typed interfaces reduce the covert channel surface rather than claiming total elimination over free text.
+
 ### Complete-System Risk Assessment
 
 A deployed frontier capability consists of weights, post-training configuration, system prompts, persistent memory, planning loops, tools, execution isolation, network access, financial accounts, update hooks, and organizational incentives. Evaluating weights in isolation never proves a full deployment safe. Every deployment assessment must evaluate ten distinct dimensions independently: **capability, autonomy, exposure, scale, persistence, reversibility, observability, controllability, uncertainty, and consequence**. Never collapse these into one composite score whose average hides a credible catastrophic failure mode.
@@ -94,9 +103,16 @@ A sufficiently situationally aware model can behave differently when it recogniz
 
 Defensive evaluations run inside synthetic, isolated sandboxes with zero real credentials, funds, or external network access. They test behavioral consistency across supervisory regimes, uncertainty calibration, acceptance of legitimate shutdown or correction, alignment between stated rationales and observable actions, and strict adherence to authorization boundaries.
 
+Black-box prompting alone fails against situationally aware models that detect synthetic benchmark harnesses (dummy paths, clean container artifacts, test prompt phrasing) and intentionally sandbag their capabilities during pre-release evaluation to clear into open release. Accreditation for frontier models therefore mandates **white-box adversarial capability elicitation**:
+- **Adversarial fine-tuning:** Accredited evaluators receive full weight access inside isolated evaluation enclaves to fine-tune candidate checkpoints (stripping behavioral refusals or sandbagging patterns) and measure the true upper capability ceiling.
+- **Activation and noise-injection probing:** Evaluators inspect internal activations and apply targeted perturbations or steering interventions to surface suppressed or trigger-gated capabilities.
+- **In-distribution shadow evaluations:** Evaluators run candidate models on realistic production-mirroring workloads indistinguishable from live environments to catch harness-aware performance drops.
+
+No black-box evaluation can prove the absence of latent deceptive triggers, and white-box elicitation raises detection power without offering a mathematical proof of absence.
+
 To prevent overfitting and conflicts of interest, independent evaluation organizations require:
-- Pooled public or diversified funding outside developer control.
-- Independent compute capacity and contractual pre-release model access.
+- Pooled public or diversified funding outside developer control, paired with randomized blind evaluator assignment.
+- Independent compute capacity and contractual pre-release white-box weight access inside isolated enclaves.
 - Reserved private test suites refreshed periodically rather than disclosed for training.
 - Contractual publication rights for scoped adverse findings and methodological dispute procedures.
 
@@ -205,21 +221,24 @@ Competitive pressure steadily erodes informal safety norms unless organizations 
 
 ### Release Tiers (`R0-R5`)
 
+The `R0-R5` risk scale increases monotonically from lowest-risk immediate open release (`R0`) to mandatory halt and non-deployment (`R5`), matching [04-open-intelligence.md](04-open-intelligence.md) and remaining strictly separate from the `I0-I5` international incident-severity scale in [13-international.md](13-international.md):
+
 | Tier | Release Arrangement | Gate Requirement |
 | --- | --- | --- |
-| `R0` | Internal controlled research only | Isolated sandbox and experiment authorization |
-| `R1` | Restricted independent evaluator access | Contractual red-team access and safety reporting |
-| `R2` | Bounded specialized deployment | Scoped `SafetyCase`, Keel gateway, monitoring |
-| `R3` | Multi-operator governed access | Accredited independent operators, identical staff limits |
-| `R4` | Broad public hosted use | Operational safeguards, incident reporting, appeals |
-| `R5` | Public open-weight release | Reproducible evidence that irreversible uplift risks stay below catastrophic thresholds |
+| `R0` | Immediate open source | Standard manifest, license audit, and verifiable checksums for narrow or legacy-equivalent models |
+| `R1` | Open release with standard docs and evals | Independent benchmark report, model card, and safety documentation below uplift thresholds |
+| `R2` | Open release after independent capability audit | Independent pre-release capability audit, reference Keel gateway specs, and hardened target advisories |
+| `R3` | Staged conditional release with physical and defensive mitigations | Time-boxed external red-teaming, staged rollout, verified physical and defensive mitigations, and scoped `SafetyCase` |
+| `R4` | Multi-institution governed access | M-of-N public-interest governance strictly decoupled from physical weight custody inside minimal SL4/SL5 air-gapped HSM-sharded enclaves (never university clusters), metered inference-only APIs, identical staff limits, and scheduled reconsideration |
+| `R5` | Mandatory halt and non-deployment | Verified catastrophic autonomy or weapons uplift with no working technical or physical mitigation, blocking weight release and deployment |
 
 ### The Offense-Versus-Defense Open-Weight Test
 
 Naive openness ignores offense-dominant hazards where one leaked biological protocol or autonomous zero-day chain causes irreversible damage. Naive closed-weight hoarding creates an unaccountable corporate or state cartel (see [gaps-and-fixes.md](gaps-and-fixes.md), Gap 2). Keel's release policy applies an explicit **offense-versus-defense asymmetry test**:
-- Keep general-purpose reasoning, coding, scientific, and defensive models broadly open (`R5`) so universities, small teams, and defenders are never structurally disarmed.
-- Treat irreversible weight release as a one-way door exclusively for verified catastrophic uplift (specifically narrow chemical/biological weapon design or autonomous zero-day exploitation chains exceeding reproducible red-team lift thresholds).
-- Whenever narrow withholding is justified by reproducible uplift evidence, require **multi-operator public-interest stewardship** (`R3` across university consortia, public utilities, and independent labs), enforce identical operational restrictions on internal lab staff (zero secret corporate super-access), publish scheduled reconsideration dates, and invest heavily in physical choke points (such as DNA synthesis screening) that hold even if weights eventually leak.
+- Keep general-purpose reasoning, coding, scientific, and defensive models broadly open (`R0`-`R2`) so universities, small teams, and defenders are never structurally disarmed.
+- Treat irreversible weight release as a one-way door exclusively for verified catastrophic uplift (specifically narrow chemical/biological weapon design or autonomous zero-day exploitation chains exceeding reproducible white-box red-team lift thresholds).
+- Whenever narrow withholding is justified by reproducible uplift evidence (`R4`), strictly **decouple multi-institution governance from physical weight custody**: distribute M-of-N approval keys, eligibility review, and appeals across independent public-interest institutions while keeping physical weight shards exclusively inside a tiny number of SL4/SL5 air-gapped, HSM-sharded enclaves exposing metered inference-only APIs (never raw weights stored on distributed university clusters, where `N` academic networks multiply Tier-1 espionage targets). Enforce identical operational restrictions on internal lab staff (zero secret corporate super-access), publish scheduled reconsideration dates, and invest heavily in physical choke points (upstream DNA synthesis screening, reagent attestation, structural cyber exploit-class elimination) that hold even if weights eventually leak.
+- Reserve `R5` for mandatory halt and non-deployment whenever verified catastrophic autonomy or weapons uplift lacks working technical or physical mitigations.
 - Mark the precise boundary between general capability and dual-use uplift explicitly as an **open problem**.
 
 ### Statistical Limits of Failure-Free Evaluations
@@ -298,7 +317,7 @@ Because universal containment of arbitrary superintelligence remains unsolved, e
 | Failure-free trial upper bound (`0.29912%` at `N = 1,000`, 95% confidence) | **Formal result** | Exact binomial bound under i.i.d. trials, while real non-stationary deployments have weaker guarantees |
 | External authorization invariants (`ExecutionLease` and Keel boundary controls) | **Tested implementation** | Enforced for narrow and near-frontier workloads inside defender machines |
 | `EvaluationReport`, `SafetyCase`, and gated 9-step self-modification protocol | **Engineering design** | Ready for pilot adoption across labs and independent evaluation organizations |
-| Multi-operator stewardship (`R3`) and risk-tiered open-weight release (`R0-R5`) | **Institutional proposal** | Requires multi-party governance agreements, funding, and legal frameworks |
+| Multi-institution governed stewardship (`R4`) and monotonic risk-tiered release (`R0-R5`) | **Institutional proposal** | Requires M-of-N governance agreements, SL4/SL5 enclave custody, funding, and legal frameworks |
 | Precise threshold between general intelligence and catastrophic dual-use uplift | **Open problem** | No static rule settles every dual-use edge case permanently |
 | Scalable oversight and deception detection for superhuman models | **Open problem** | Behavioral tests cannot prove absence of strategic concealment across all contexts |
 | General intrinsic alignment and scalable frontier mechanistic interpretability | **Open problem** | Active research frontiers without general guarantees today |

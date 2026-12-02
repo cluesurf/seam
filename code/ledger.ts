@@ -21,6 +21,38 @@ type ReservationRecord = {
   status: 'active' | 'committed' | 'released'
 }
 
+const UNIT_NAME_PATTERN = /^[a-z][a-z0-9_]{0,63}$/
+const FORBIDDEN_UNIT_NAMES = new Set<string>([
+  '__proto__',
+  'constructor',
+  'prototype',
+  'toString',
+  'valueOf',
+  'hasOwnProperty',
+])
+
+export type BudgetLedgerAccountState = {
+  grant_id: string
+  parent_grant_id: string | null
+  root_grant_id: string
+  available: ResourceMap
+  reserved: ResourceMap
+  committed: ResourceMap
+}
+
+export type BudgetLedgerReservationState = {
+  reservation_id: string
+  grant_id: string
+  amounts: ResourceMap
+  status: 'active' | 'committed' | 'released'
+}
+
+export type BudgetLedgerSnapshot = {
+  accounts: BudgetLedgerAccountState[]
+  root_initial_budgets: Record<string, ResourceMap>
+  reservations: BudgetLedgerReservationState[]
+}
+
 export class BudgetLedgerError extends Error {
   code: string
 
@@ -31,33 +63,24 @@ export class BudgetLedgerError extends Error {
   }
 }
 
-export function resourceArrayToMap(items: ResourceAmount[]): ResourceMap {
-  const result: ResourceMap = {}
-  for (const item of items) {
-    assertNonNegativeSafeInteger(item.amount, `budget unit ${item.unit}`)
-    if (Object.prototype.hasOwnProperty.call(result, item.unit)) {
-      throw new BudgetLedgerError(
-        'invalid_budget',
-        `Duplicate budget unit: ${item.unit}`,
-      )
-    }
-    result[item.unit] = item.amount
+export function createSafeResourceMap(): ResourceMap {
+  return Object.create(null) as ResourceMap
+}
+
+export function assertValidUnitName(unit: string): void {
+  if (
+    typeof unit !== 'string' ||
+    !UNIT_NAME_PATTERN.test(unit) ||
+    FORBIDDEN_UNIT_NAMES.has(unit)
+  ) {
+    throw new BudgetLedgerError(
+      'invalid_budget',
+      `Invalid budget unit name: ${String(unit)}`,
+    )
   }
-  return result
 }
 
-export function resourceMapToArray(map: ResourceMap): ResourceAmount[] {
-  return Object.keys(map)
-    .sort()
-    .filter(unit => map[unit] !== undefined)
-    .map(unit => {
-      const amount = map[unit]
-      assertNonNegativeSafeInteger(amount, `resource amount ${unit}`)
-      return { unit, amount }
-    })
-}
-
-function assertNonNegativeSafeInteger(value: number, label: string): void {
+export function assertNonNegativeSafeInteger(value: number, label: string): void {
   if (
     typeof value !== 'number' ||
     !Number.isSafeInteger(value) ||
@@ -70,11 +93,65 @@ function assertNonNegativeSafeInteger(value: number, label: string): void {
   }
 }
 
+export function resourceArrayToMap(items: ResourceAmount[]): ResourceMap {
+  if (!Array.isArray(items)) {
+    throw new BudgetLedgerError('invalid_budget', 'Resource array must be an array')
+  }
+  const result = createSafeResourceMap()
+  for (const item of items) {
+    if (!item || typeof item !== 'object') {
+      throw new BudgetLedgerError('invalid_budget', 'Invalid resource amount entry')
+    }
+    assertValidUnitName(item.unit)
+    assertNonNegativeSafeInteger(item.amount, `budget unit ${item.unit}`)
+    if (Object.hasOwn(result, item.unit)) {
+      throw new BudgetLedgerError(
+        'invalid_budget',
+        `Duplicate budget unit: ${item.unit}`,
+      )
+    }
+    result[item.unit] = item.amount
+  }
+  return result
+}
+
+export function resourceMapToArray(map: ResourceMap): ResourceAmount[] {
+  if (!map || typeof map !== 'object' || Array.isArray(map)) {
+    throw new BudgetLedgerError('invalid_budget', 'Resource map must be a plain object')
+  }
+  return Object.keys(map)
+    .sort()
+    .filter(unit => Object.hasOwn(map, unit) && map[unit] !== undefined)
+    .map(unit => {
+      assertValidUnitName(unit)
+      const amount = map[unit]
+      assertNonNegativeSafeInteger(amount, `resource amount ${unit}`)
+      return { unit, amount }
+    })
+}
+
 function mapToRecord(map: Map<string, number>): ResourceMap {
-  const out: ResourceMap = {}
+  const out = createSafeResourceMap()
   const keys = Array.from(map.keys()).sort()
   for (const key of keys) {
     out[key] = map.get(key) ?? 0
+  }
+  return out
+}
+
+function recordToMap(record: ResourceMap, label: string): Map<string, number> {
+  const out = new Map<string, number>()
+  if (!record || typeof record !== 'object' || Array.isArray(record)) {
+    throw new BudgetLedgerError('invalid_budget', `${label} must be an object`)
+  }
+  for (const unit of Object.keys(record)) {
+    if (!Object.hasOwn(record, unit)) {
+      continue
+    }
+    assertValidUnitName(unit)
+    const amount = record[unit]
+    assertNonNegativeSafeInteger(amount, `${label}.${unit}`)
+    out.set(unit, amount)
   }
   return out
 }
@@ -108,7 +185,12 @@ export class BudgetLedger {
     const committed = new Map<string, number>()
     const initial = new Map<string, number>()
 
-    for (const [unit, amount] of Object.entries(limits)) {
+    for (const unit of Object.keys(limits)) {
+      if (!Object.hasOwn(limits, unit)) {
+        continue
+      }
+      assertValidUnitName(unit)
+      const amount = limits[unit]
       assertNonNegativeSafeInteger(amount, `initial limit for ${unit}`)
       available.set(unit, amount)
       reserved.set(unit, 0)
@@ -157,7 +239,12 @@ export class BudgetLedger {
 
     // Validate all units before mutating any state (atomic all-or-nothing).
     const parsedLimits: Array<[string, number]> = []
-    for (const [unit, amount] of Object.entries(childLimits)) {
+    for (const unit of Object.keys(childLimits)) {
+      if (!Object.hasOwn(childLimits, unit)) {
+        continue
+      }
+      assertValidUnitName(unit)
+      const amount = childLimits[unit]
       assertNonNegativeSafeInteger(amount, `delegated limit for ${unit}`)
       if (!parent.available.has(unit)) {
         throw new BudgetLedgerError(
@@ -211,7 +298,12 @@ export class BudgetLedger {
     }
 
     const requested: Array<[string, number]> = []
-    for (const [unit, amount] of Object.entries(amounts)) {
+    for (const unit of Object.keys(amounts)) {
+      if (!Object.hasOwn(amounts, unit)) {
+        continue
+      }
+      assertValidUnitName(unit)
+      const amount = amounts[unit]
       assertNonNegativeSafeInteger(amount, `reservation for ${unit}`)
       if (amount === 0) {
         continue
@@ -271,7 +363,12 @@ export class BudgetLedger {
     }
 
     // Validate all actual amounts against reserved amounts first.
-    for (const [unit, actual] of Object.entries(actualAmounts)) {
+    for (const unit of Object.keys(actualAmounts)) {
+      if (!Object.hasOwn(actualAmounts, unit)) {
+        continue
+      }
+      assertValidUnitName(unit)
+      const actual = actualAmounts[unit]
       assertNonNegativeSafeInteger(actual, `commit amount for ${unit}`)
       const reservedAmt = reservation.amounts.get(unit) ?? 0
       if (actual > reservedAmt) {
@@ -282,9 +379,11 @@ export class BudgetLedger {
       }
     }
 
-    const committedSummary: ResourceMap = {}
+    const committedSummary = createSafeResourceMap()
     for (const [unit, reservedAmt] of reservation.amounts.entries()) {
-      const actual = actualAmounts[unit] ?? 0
+      const actual = Object.hasOwn(actualAmounts, unit)
+        ? actualAmounts[unit]
+        : 0
       const refund = reservedAmt - actual
       const currentReserved = account.reserved.get(unit) ?? 0
       const currentCommitted = account.committed.get(unit) ?? 0
@@ -349,6 +448,115 @@ export class BudgetLedger {
       available: mapToRecord(account.available),
       reserved: mapToRecord(account.reserved),
       committed: mapToRecord(account.committed),
+    }
+  }
+
+  getRootGrantId(grantId: string): string | null {
+    return this.accounts.get(grantId)?.rootGrantId ?? null
+  }
+
+  getRootTreeReserved(rootGrantId: string, unit: string): number {
+    let total = 0
+    for (const account of this.accounts.values()) {
+      if (account.rootGrantId === rootGrantId) {
+        total += account.reserved.get(unit) ?? 0
+      }
+    }
+    return total
+  }
+
+  exportSnapshot(): BudgetLedgerSnapshot {
+    const accounts: BudgetLedgerAccountState[] = Array.from(
+      this.accounts.values(),
+    ).map(acc => ({
+      grant_id: acc.grantId,
+      parent_grant_id: acc.parentGrantId,
+      root_grant_id: acc.rootGrantId,
+      available: mapToRecord(acc.available),
+      reserved: mapToRecord(acc.reserved),
+      committed: mapToRecord(acc.committed),
+    }))
+    const rootInitialBudgets = Object.create(null) as Record<string, ResourceMap>
+    for (const [rootId, map] of this.rootInitialBudgets.entries()) {
+      rootInitialBudgets[rootId] = mapToRecord(map)
+    }
+    const reservations: BudgetLedgerReservationState[] = Array.from(
+      this.reservations.values(),
+    ).map(res => ({
+      reservation_id: res.reservationId,
+      grant_id: res.grantId,
+      amounts: mapToRecord(res.amounts),
+      status: res.status,
+    }))
+    return {
+      accounts,
+      root_initial_budgets: rootInitialBudgets,
+      reservations,
+    }
+  }
+
+  loadSnapshot(snapshot: BudgetLedgerSnapshot): void {
+    const nextAccounts = new Map<string, AccountRecord>()
+    const nextRoots = new Map<string, Map<string, number>>()
+    const nextReservations = new Map<string, ReservationRecord>()
+
+    for (const acc of snapshot.accounts) {
+      nextAccounts.set(acc.grant_id, {
+        grantId: acc.grant_id,
+        parentGrantId: acc.parent_grant_id,
+        rootGrantId: acc.root_grant_id,
+        available: recordToMap(acc.available, `${acc.grant_id}.available`),
+        reserved: recordToMap(acc.reserved, `${acc.grant_id}.reserved`),
+        committed: recordToMap(acc.committed, `${acc.grant_id}.committed`),
+      })
+    }
+
+    for (const rootId of Object.keys(snapshot.root_initial_budgets)) {
+      if (!Object.hasOwn(snapshot.root_initial_budgets, rootId)) {
+        continue
+      }
+      nextRoots.set(
+        rootId,
+        recordToMap(
+          snapshot.root_initial_budgets[rootId],
+          `root_initial.${rootId}`,
+        ),
+      )
+    }
+
+    for (const res of snapshot.reservations) {
+      if (
+        res.status !== 'active' &&
+        res.status !== 'committed' &&
+        res.status !== 'released'
+      ) {
+        throw new BudgetLedgerError(
+          'invalid_budget',
+          `Invalid reservation status: ${String(res.status)}`,
+        )
+      }
+      nextReservations.set(res.reservation_id, {
+        reservationId: res.reservation_id,
+        grantId: res.grant_id,
+        amounts: recordToMap(res.amounts, `reservation.${res.reservation_id}`),
+        status: res.status,
+      })
+    }
+
+    const prevAccounts = this.accounts
+    const prevRoots = this.rootInitialBudgets
+    const prevReservations = this.reservations
+    this.accounts = nextAccounts
+    this.rootInitialBudgets = nextRoots
+    this.reservations = nextReservations
+
+    try {
+      this.assertConservation()
+    } catch (error) {
+      this.accounts = prevAccounts
+      this.rootInitialBudgets = prevRoots
+      this.reservations = prevReservations
+      throw error
     }
   }
 
