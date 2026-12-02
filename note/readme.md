@@ -14,6 +14,7 @@ A complete open-source reference architecture for separating AI intelligence fro
 ## Base Reference Documents
 
 - [overview.md](overview.md): Single-sitting synthesis of the five power axes, twenty invariants, five interlocking layers, and standalone-value sequencing
+- [land/readme.md](land/readme.md): Current 2026 landscape dossier covering NIST CAISI, LF AAIF (MCP/A2A), OWASP, EU AI Act, US state laws, METR/Apollo/AISI, NAIRR/EuroHPC, IBBIS, DARPA AIxCC/TRACTOR, and Lean FRO
 - [red-team.md](red-team.md): Full-stack adversarial stress test across code, cryptography, MCP, humans, institutions, government, economics, physical choke points, and frontier AI
 - [gaps-and-fixes.md](gaps-and-fixes.md): Critical audit of ten logical gaps and unworkable assumptions found in naive decentralization and safety proposals, with explicit structural fixes
 - [solution-space.md](solution-space.md): Complete map of competing and complementary candidate solutions across every technical, economic, legal, and geopolitical layer
