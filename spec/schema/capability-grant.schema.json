@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cluesurf.github.io/keel/spec/schema/capability-grant.schema.json",
+  "title": "CapabilityGrant",
+  "description": "A signed, time-bounded, resource-bounded authority token for a single task or attenuated delegated subtask.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "grant_id",
+    "parent_grant_id",
+    "issuer_id",
+    "issuer_public_key",
+    "subject_id",
+    "subject_public_key",
+    "verbs",
+    "resource_scopes",
+    "budget",
+    "requires_approval_verbs",
+    "approval_threshold",
+    "issued_at",
+    "expires_at",
+    "signature"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "keel.grant.v0.1"
+    },
+    "grant_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "UUIDv4 uniquely identifying this capability grant."
+    },
+    "parent_grant_id": {
+      "type": ["string", "null"],
+      "format": "uuid",
+      "description": "UUIDv4 of the parent grant for delegated grants, or null for root grants."
+    },
+    "issuer_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "issuer_public_key": {
+      "type": "string",
+      "minLength": 16,
+      "description": "Base64-encoded DER SPKI Ed25519 public key of the issuer."
+    },
+    "subject_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "subject_public_key": {
+      "type": ["string", "null"],
+      "minLength": 16,
+      "description": "Optional base64-encoded DER SPKI Ed25519 public key held by the subject to sign attenuated child grants."
+    },
+    "verbs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{0,63}$"
+      },
+      "description": "Exact set of permitted action verbs in snake_case."
+    },
+    "resource_scopes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      },
+      "description": "Canonical resource path prefixes (relative to workspace root) or exact origin/path URL prefixes."
+    },
+    "budget": {
+      "type": "array",
+      "items": {
+        "$ref": "./resource-amount.schema.json"
+      },
+      "description": "Allocated integer resource limits for this grant."
+    },
+    "requires_approval_verbs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{0,63}$"
+      },
+      "description": "Verbs that require a valid parameter-bound human ApprovalToken before execution."
+    },
+    "approval_threshold": {
+      "type": "array",
+      "items": {
+        "$ref": "./resource-amount.schema.json"
+      },
+      "description": "Per-action cost thresholds above which an ApprovalToken is required."
+    },
+    "issued_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "signature": {
+      "type": "string",
+      "minLength": 16,
+      "description": "Base64-encoded Ed25519 signature over domain prefix + canonical JSON of unsigned grant fields."
+    }
+  }
+}

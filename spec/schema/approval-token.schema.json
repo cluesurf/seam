@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cluesurf.github.io/keel/spec/schema/approval-token.schema.json",
+  "title": "ApprovalToken",
+  "description": "A single-use Ed25519-signed human approval bound cryptographically to one grant, verb, resource, and canonical parameter digest.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "approval_id",
+    "grant_id",
+    "verb",
+    "resource",
+    "params_digest",
+    "nonce",
+    "approver_id",
+    "approver_public_key",
+    "issued_at",
+    "expires_at",
+    "signature"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "keel.approval.v0.1"
+    },
+    "approval_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "grant_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "verb": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "resource": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "params_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Lowercase hex SHA-256 digest of the canonical JSON serialization of action parameters."
+    },
+    "nonce": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Single-use anti-replay UUIDv4 nonce."
+    },
+    "approver_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "approver_public_key": {
+      "type": "string",
+      "minLength": 16,
+      "description": "Base64-encoded DER SPKI Ed25519 public key of the human approver."
+    },
+    "issued_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "signature": {
+      "type": "string",
+      "minLength": 16,
+      "description": "Base64-encoded Ed25519 signature over domain prefix + canonical JSON of unsigned approval fields."
+    }
+  }
+}

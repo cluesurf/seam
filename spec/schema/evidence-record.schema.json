@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cluesurf.github.io/keel/spec/schema/evidence-record.schema.json",
+  "title": "EvidenceRecord",
+  "description": "An append-only, Ed25519-signed, SHA-256 hash-chained receipt emitted for every authorization decision and lifecycle transition.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "receipt_id",
+    "sequence",
+    "timestamp",
+    "event_type",
+    "decision",
+    "reason_code",
+    "reason_detail",
+    "grant_id",
+    "parent_grant_id",
+    "actor_id",
+    "verb",
+    "resource",
+    "params_digest",
+    "approval_id",
+    "budget_reserved",
+    "budget_committed",
+    "prev_receipt_hash",
+    "receipt_hash",
+    "gateway_public_key",
+    "signature"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "keel.receipt.v0.1"
+    },
+    "receipt_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "action_decision",
+        "grant_issued",
+        "grant_delegated",
+        "grant_revoked"
+      ]
+    },
+    "decision": {
+      "type": "string",
+      "enum": ["allow", "deny", "recorded"]
+    },
+    "reason_code": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "reason_detail": {
+      "type": "string"
+    },
+    "grant_id": {
+      "type": ["string", "null"],
+      "format": "uuid"
+    },
+    "parent_grant_id": {
+      "type": ["string", "null"],
+      "format": "uuid"
+    },
+    "actor_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "verb": {
+      "type": ["string", "null"]
+    },
+    "resource": {
+      "type": ["string", "null"]
+    },
+    "params_digest": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "approval_id": {
+      "type": ["string", "null"],
+      "format": "uuid"
+    },
+    "budget_reserved": {
+      "type": "array",
+      "items": {
+        "$ref": "./resource-amount.schema.json"
+      }
+    },
+    "budget_committed": {
+      "type": "array",
+      "items": {
+        "$ref": "./resource-amount.schema.json"
+      }
+    },
+    "prev_receipt_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "receipt_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "gateway_public_key": {
+      "type": "string",
+      "minLength": 16
+    },
+    "signature": {
+      "type": "string",
+      "minLength": 16
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "@cluesurf/keel",
+  "version": "0.1.0",
+  "description": "Zero-dependency capability-bounded AI execution gateway, atomic budget ledger, hash-chained receipts, and MCP stdio proxy",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.6.0"
+  },
+  "exports": {
+    ".": "./code/index.ts"
+  },
+  "bin": {
+    "keel": "./code/cli.ts"
+  },
+  "scripts": {
+    "test": "node --experimental-strip-types test/run.ts",
+    "demo": "node --experimental-strip-types code/cli.ts demo",
+    "cli": "node --experimental-strip-types code/cli.ts"
+  }
+}

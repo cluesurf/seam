@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cluesurf.github.io/keel/spec/schema/resource-amount.schema.json",
+  "title": "ResourceAmount",
+  "description": "An exact non-negative integer quantity of a named resource unit in Keel's atomic budget ledger.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["unit", "amount"],
+  "properties": {
+    "unit": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$",
+      "description": "Resource unit identifier in snake_case (for example usd_cents, tool_calls, compute_ms, bytes_written, external_requests)."
+    },
+    "amount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991,
+      "description": "Exact non-negative safe integer count of the resource unit."
+    }
+  }
+}
