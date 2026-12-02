@@ -369,7 +369,7 @@ Regulatory adoption should remain strictly risk-proportionate: ordinary local mo
 | --- | --- | --- |
 | Six authorization invariants (attenuation, conservation, revocation, digest binding) | **Formal result** | Machine-checked in Lean 4 over the abstract kernel model, conditional on OS and runtime TCB |
 | Local capability gateway, Ed25519 signing, atomic ledger, MCP proxy, receipt chain | **Tested implementation** | Verified by automated unit, concurrency, and adversarial test vectors |
-| Federated multi-organization trust domains and production PostgreSQL control plane | **Engineering design** | Specified here and in `spec/protocol.md`, requiring independent multi-vendor deployments |
+| Federated multi-organization trust domains and production PostgreSQL control plane | **Engineering design** | Specified here and in `rule/protocol.md`, requiring independent multi-vendor deployments |
 | Risk-proportionate procurement and statutory authorization mandates | **Institutional proposal** | Requires standards-body alignment, public procurement pilots, and legal review |
 | Semantic verification of arbitrary natural-language intent | **Open problem** | Rules verify structured parameters, not every subtle real-world meaning of text |
 | Covert information channels and compositional multi-step harm | **Open problem** | Fine-grained free-text information-flow tracking remains incomplete, making domain partitioning necessary |

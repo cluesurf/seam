@@ -83,7 +83,7 @@ Operating across parallel tracks eliminates single-point political dependency. E
 | Interstate compact or agreement | 2 to 5+ years | Sometimes |
 | Constitutional amendment | Many years | Special supermajority ratification |
 
-Before drafting a single line of proposed legislation, ask one gating question: **Does an existing agency already hold statutory authority, budget, and operational responsibility to test or procure this capability?** If yes, start through procurement, research grants, or administrative pilots rather than waiting years for new statutes.
+Before drafting a single line of proposed legislation, verify one gating test: whether an existing agency already holds statutory authority, budget, and operational responsibility to test or procure the capability. When existing authority suffices, start through procurement, research grants, or administrative pilots rather than waiting years for new statutes.
 
 ---
 
@@ -285,7 +285,7 @@ Fast-moving technical thresholds belong in referenced open standards or agency r
 
 ---
 
-## Ethics, Antitrust, and Accountability Without Surveillance
+## Ethics and Accountable Oversight
 
 ### Lobbying and Ethics Safeguards
 

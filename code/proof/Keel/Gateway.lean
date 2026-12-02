@@ -209,7 +209,8 @@ theorem wellFormed_ancestor_within :
       · subst hdesc
         cases hanc with
         | self => exact AncestorWithin.self (rest.length + 1)
-        | @step pid gx hlookup hp hanc_pid =>
+        | step hlookup hp hanc_pid =>
+            rename_i pid gx
             have hlookup_g : lookupGrant (g :: rest) g.id = some g := by
               rw [lookupGrant_cons]
               simp
@@ -251,7 +252,10 @@ theorem isRevokedTransitiveAux_of_ancestorWithin
           unfold isRevokedTransitiveAux
           split
           · rfl
-          · rw [hlookup, hpar]
+          · rw [hlookup]
+            dsimp only
+            rw [hpar]
+            dsimp only
             exact isRevokedTransitiveAux_of_ancestorWithin hrev hanc (by omega)
 
 theorem isRevokedTransitiveAux_mono
@@ -279,10 +283,12 @@ theorem isRevokedTransitiveAux_mono
               | none => simp [hl] at h
               | some g =>
                   rw [hl] at h
+                  dsimp only at h ⊢
                   cases hp : g.parentId with
                   | none => simp [hp] at h
                   | some pid =>
                       rw [hp] at h
+                      dsimp only at h ⊢
                       exact isRevokedTransitiveAux_mono hsub fuel pid h
 
 /-- Check whether an optional human approval is valid and unused for `req`. -/
@@ -562,7 +568,8 @@ theorem revocation_monotonicity
     unfold revokeGrant
     apply isRevokedTransitiveAux_mono _ st.grants.length x hx
     intro y hy
-    simp [List.contains, List.elem, hy]
+    simp only [List.contains_iff_mem] at hy ⊢
+    exact List.mem_cons_of_mem gid hy
   have hwithin : AncestorWithin st.grants gid st.grants.length desc :=
     wellFormed_ancestor_within hwf hanc
   have hrev_gid : (revokeGrant st gid).revoked.contains gid = true := by
@@ -675,21 +682,22 @@ theorem approval_nonce_single_use
              (authorizeAction st req).2.usedNonces = appr.nonce :: st.usedNonces := by
     unfold authorizeAction at hallow ⊢
     rw [hl] at hallow ⊢
+    dsimp only at hallow ⊢
     by_cases h1 : req.now > g.expiresAt
     · simp [h1, denyWith] at hallow
     · simp only [h1, ↓reduceIte] at hallow ⊢
       by_cases h2 : isRevokedTransitive st g.id = true
       · simp [h2, denyWith] at hallow
-      · simp only [h2, ↓reduceIte] at hallow ⊢
+      · simp only [h2] at hallow ⊢
         by_cases h3 : (!g.allowsVerb req.verb) = true
         · simp [h3, denyWith] at hallow
-        · simp only [h3, ↓reduceIte] at hallow ⊢
+        · simp only [h3] at hallow ⊢
           by_cases h4 : (!g.allowsScope req.scope) = true
           · simp [h4, denyWith] at hallow
-          · simp only [h4, ↓reduceIte] at hallow ⊢
+          · simp only [h4] at hallow ⊢
             by_cases h5 : (g.requiresApproval && !approvalValid st req) = true
             · simp [h5, denyWith] at hallow
-            · simp only [h5, ↓reduceIte] at hallow ⊢
+            · simp only [h5] at hallow ⊢
               cases hres : st.ledger.reserve req.grantId req.cost with
               | none => simp [hres, denyWith] at hallow
               | some ledger' =>
@@ -745,10 +753,10 @@ theorem no_self_escalation (st : GatewayState) (req : ActionRequest) :
               · exact ⟨rfl, rfl, fun _ h => h, ⟨_, rfl⟩, rfl⟩
               · cases hres : st.ledger.reserve req.grantId req.cost with
                 | none =>
-                    simp only [denyWith]
+                    dsimp only [denyWith]
                     exact ⟨rfl, rfl, fun _ h => h, ⟨_, rfl⟩, rfl⟩
                 | some ledger' =>
-                    simp only []
+                    dsimp only
                     refine ⟨rfl, rfl, ?_, ⟨_, rfl⟩, reserve_conserves_budget hres⟩
                     intro n hn
                     cases g.requiresApproval with

@@ -1,6 +1,6 @@
 # 07 Decentralized Physical Production
 
-Access to open intelligence and cooperative compute still leaves individuals vulnerable if food, shelter, machinery, spare parts, and repair infrastructure remain under centralized control. Intelligence designs, plans, and coordinates production; physical tooling and energy make material goods real.
+Access to open intelligence and cooperative compute still leaves individuals vulnerable if food, shelter, machinery, spare parts, and repair infrastructure remain under centralized control. Intelligence designs, plans, and coordinates production, while physical tooling and energy make material goods real.
 
 This chapter defines a multi-scale industrial architecture built on seven design principles: **modularity, repairability, interoperability, distributed ownership, local resilience, regional specialization, and independently enforced safety**. Directly applying **Gap 6** from [gaps-and-fixes.md](gaps-and-fixes.md), it refuses local-autarky fantasies: neighborhoods do not build 2 nm semiconductor fabs or steel blast furnaces. Instead, communities own repair, machining, electronics assembly, agricultural machinery, food hubs, and panelized construction while trading openly across regional and global networks for high-capital upstream inputs.
 
@@ -64,7 +64,7 @@ Communities should publish an annual quantitative resilience audit rather than c
 
 Decentralizing production starts by mapping real industrial bills of materials (BOMs) before buying equipment. Public datasets (Census County Business Patterns, NAICS, UN Comtrade, BEA input-output tables, USGS Mineral Commodity Summaries, USDA NASS, EIA, EPA TRI, USPTO/WIPO) establish macroeconomic baselines, while component-level BOMs are built incrementally through open hardware projects and voluntary manufacturer participation.
 
-### Core BOM and Production Schemas
+### Base BOM and Production Schemas
 
 PostgreSQL recursive CTEs traverse multi-tier supply graphs cleanly without requiring specialized graph databases at launch:
 
@@ -198,7 +198,7 @@ Customer Orders -> AI Design & Scheduling -> Independent Engineering Validation
 
 Inspection alone cannot guarantee quality: producing 100,000 units at a 1% underlying defect rate with a 98% inspection catch rate still ships **20 defective units (200 DPMO)**. Process capability and calibrated metrology must control quality upstream.
 
-### Agriculture, Food Hubs, Construction, and Circular Materials
+### Essential Production Sectors
 
 - **Agriculture and food hubs:** A cooperative serving 10-50 farms pools tractors, implements, irrigation telemetry, crop monitoring, and pilot weeding machinery for roughly **$320K**, paired with verified surface or groundwater rights before buying land. A small regional food hub (washing, grading, cold storage, licensed processing, packaging, delivery vans, FSMA hazard controls) costs roughly **$700K**.
 - **Panelized housing construction:** Standardized wall, floor, and roof panel shops (~$650K equipment capital) cut framing time reliably without waiting for experimental concrete printers. However, construction economics expose a vital constraint: on a 1,200 sq ft home ($264K building + $100K land + $60K site utilities + $45K soft costs = **$469K total**), a **20% construction cost reduction** lowers total home cost to **$416,200 (11.3% total savings)**. Construction automation must pair with the land-trust and zoning reforms in [06-economic-ownership.md](06-economic-ownership.md).
@@ -223,12 +223,12 @@ Never buy industrial land before verifying zoning, building occupancy class, thr
 | **Tier 3: Regional campus** | 50,000-200,000 sq ft | $15M-$75M ($40M model) | Federated specialized plants, SMT line, food hub, panel shop, recovery |
 | **Tier 4: National network** | 1,000 T1 + 250 T2 + 25 T3 + 10 strategic | ~$6.7B illustrative | Distributed industrial baseline (still supplemented by global trade) |
 
-For an illustrative **Tier 2 community plant** ($1.8M capitalization, $1.58M fixed annual costs, 10% variable cost), break-even revenue is **$1.76M/year**; at $2.10M commercial revenue, modeled annual surplus reaches **$310K** (17.2% return on capital before taxes and statutory reserves).
+For an illustrative **Tier 2 community plant** ($1.8M capitalization, $1.58M fixed annual costs, 10% variable cost), break-even revenue is **$1.76M/year**. At $2.10M commercial revenue, modeled annual surplus reaches **$310K** (17.2% return on capital before taxes and statutory reserves).
 
 ### Demand-First Sequencing (No Early Equipment Purchases)
 
 1. **Phase 0 (Days 1-30, $1K-$10K):** Zero equipment purchases. Catalog 30 regional shops, interview 10 commercial buyers, contact NIST Manufacturing Extension Partnership (MEP) advisers, and map unmet local fabrication bottlenecks.
-2. **Phase 1 (Months 2-4, $25K-$100K):** Commission engineering, machine-safety, and financial feasibility studies; launch the open Industrial Dependency Atlas software prototype.
+2. **Phase 1 (Months 2-4, $25K-$100K):** Commission engineering, machine-safety, and financial feasibility studies and launch the open Industrial Dependency Atlas software prototype.
 3. **Phase 2 (Months 3-9, $50K-$250K):** Operate a **contract manufacturing coordination network** routing real paid orders to existing underutilized local shops using standardized RFQs and inspection records.
 4. **Phase 3 (Months 6-18, $250K-$1.8M):** Lease an already-zoned industrial space and acquire only the equipment backed by proven Phase 2 order flow.
 5. **Phase 4-6 (Years 1-10+):** Add validated robotic workcells, federate regional food/construction/logistics operators, and bid on standard public procurement contracts (SAM.gov, APEX Accelerators).
@@ -241,7 +241,7 @@ For an illustrative **Tier 2 community plant** ($1.8M capitalization, $1.58M fix
 - **Conceptual planning estimates:** All facility budgets, payback calculations, Tier 1-4 network totals, and software schemas are planning templates requiring site-specific quotes, licensed engineering stamps, and real customer letters of intent.
 - **Unresolved structural limits:**
   1. **Capital-intensive upstream chokepoints (Gap 6):** Leading-edge semiconductors, specialty chemicals, bulk primary metallurgy, and rare-earth refining remain regional or global natural-scale industries that local workshops cannot replicate.
-  2. **Skilled trades bottleneck:** Experienced machinists, controls engineers, and functional safety specialists are scarce; automation software cannot safely replace them on day one.
+  2. **Skilled trades bottleneck:** Experienced machinists, controls engineers, and functional safety specialists are scarce, and automation software cannot safely replace them on day one.
   3. **Liability and certification overhead:** Open-source hardware licenses do not shield manufacturers from product liability, structural building codes, or medical/aerospace certification costs.
 
 ---

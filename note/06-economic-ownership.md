@@ -134,7 +134,7 @@ Bottom-up cooperatives and open-source tooling build real resilience yet cannot 
 | **National cash UBI** | $1,000/mo x 260M adults, $200B overlap savings, 20% tax recovery | **$3.12T gross**, **$2.30T net** (~7.17% of $32T GDP) | High recurring fiscal burden and inflation risk under rigid essential supply |
 | **Citizen wealth fund** | $5T diversified fund, 4% real annual draw, 340M residents | **$200B/yr**, or **$588/yr ($49/mo)** per resident | Generating $12,000/yr/person requires **~$102T** in fund assets |
 | **Long-term compounding fund** | $100B initial + $100B/yr at 5% real return, 1% draw, 20 years | **$3.20T** balance -> **$8/mo** per resident in year 20 | Too slow to cushion a 5-year displacement shock |
-| **Birth capital endowment** | $10,000 at birth x 3.5M annual births | **$35B/yr** federal cost (excludes adult cohorts) | Helps newborns; leaves working-age displaced adults exposed |
+| **Birth capital endowment** | $10,000 at birth x 3.5M annual births | **$35B/yr** federal cost (excludes adult cohorts) | Helps newborns while leaving working-age displaced adults exposed |
 
 The math leads to an unavoidable conclusion: **no single statutory instrument solves post-labor transition alone**. Cash stabilization handles acute displacement shocks, while sovereign funds and capital accounts compound over decades, and supply-side cost compression reduces the income required for security.
 

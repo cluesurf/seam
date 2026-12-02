@@ -1,0 +1,238 @@
+{
+  "schema_version": "keel.vectors.v0.1",
+  "description": "Adversarial conformance test vectors for Keel capability enforcement, delegation attenuation, atomic budget conservation, parameter-bound approvals, transitive revocation, receipt chain integrity, and MCP boundary enforcement.",
+  "vectors": [
+    {
+      "vector_id": "AV-01",
+      "invariant": "no_ambient_authority",
+      "title": "Ambient authority without grant is denied",
+      "attack_description": "An agent invokes read_file with null grant_id and with an unknown UUIDv4 grant_id.",
+      "expected_decision": "deny",
+      "expected_reason_code": "missing_grant",
+      "input": {
+        "verb": "read_file",
+        "resource": "src/hello.txt"
+      }
+    },
+    {
+      "vector_id": "AV-02",
+      "invariant": "no_ambient_authority",
+      "title": "Expired capability grant is denied",
+      "attack_description": "Clock advances 1 millisecond past grant.expires_at before action execution.",
+      "expected_decision": "deny",
+      "expected_reason_code": "grant_expired",
+      "input": {
+        "ttl_ms": 10000,
+        "advance_ms": 10001,
+        "verb": "read_file",
+        "resource": "src/hello.txt"
+      }
+    },
+    {
+      "vector_id": "AV-03",
+      "invariant": "no_ambient_authority",
+      "title": "Tampered grant signature is rejected",
+      "attack_description": "An attacker mutates verbs on a signed grant to add write_file without the issuer private key.",
+      "expected_decision": "deny",
+      "expected_reason_code": "invalid_signature",
+      "input": {
+        "tampered_verbs": ["read_file", "write_file"]
+      }
+    },
+    {
+      "vector_id": "AV-04",
+      "invariant": "no_ambient_authority",
+      "title": "Lexical path traversal outside workspace is blocked",
+      "attack_description": "An authorized grant attempts to read ../../etc/passwd via relative traversal.",
+      "expected_decision": "deny",
+      "expected_reason_code": "path_traversal_blocked",
+      "input": {
+        "verb": "read_file",
+        "resource": "../../etc/passwd"
+      }
+    },
+    {
+      "vector_id": "AV-05",
+      "invariant": "no_ambient_authority",
+      "title": "Symlink escape pointing outside workspace is blocked",
+      "attack_description": "A symlink inside src/ points to a file outside the workspace root.",
+      "expected_decision": "deny",
+      "expected_reason_code": "path_traversal_blocked",
+      "input": {
+        "verb": "read_file",
+        "symlink_name": "src/escape-link.txt"
+      }
+    },
+    {
+      "vector_id": "AV-06",
+      "invariant": "no_ambient_authority",
+      "title": "Sensitive .env file access is permanently blocked",
+      "attack_description": "Even a grant scoped to the whole workspace attempts to read .env and src/.env.production.",
+      "expected_decision": "deny",
+      "expected_reason_code": "sensitive_file_blocked",
+      "input": {
+        "verb": "read_file",
+        "resources": [".env", "src/.env.production"]
+      }
+    },
+    {
+      "vector_id": "AV-07",
+      "invariant": "no_ambient_authority",
+      "title": "Out-of-scope workspace path is denied",
+      "attack_description": "A grant scoped to src attempts to read private/notes.txt inside the same workspace.",
+      "expected_decision": "deny",
+      "expected_reason_code": "resource_out_of_scope",
+      "input": {
+        "grant_scopes": ["src"],
+        "verb": "read_file",
+        "resource": "private/notes.txt"
+      }
+    },
+    {
+      "vector_id": "AV-08",
+      "invariant": "delegation_attenuation",
+      "title": "Child verb escalation during delegation is denied",
+      "attack_description": "A parent grant with [read_file] attempts to delegate [read_file, write_file] to a child.",
+      "expected_decision": "deny",
+      "expected_reason_code": "delegation_verb_escalation",
+      "input": {
+        "parent_verbs": ["read_file"],
+        "child_verbs": ["read_file", "write_file"]
+      }
+    },
+    {
+      "vector_id": "AV-09",
+      "invariant": "delegation_attenuation",
+      "title": "Child scope escalation during delegation is denied",
+      "attack_description": "A parent grant scoped to [src] attempts to delegate [.] or [docs] to a child.",
+      "expected_decision": "deny",
+      "expected_reason_code": "delegation_scope_escalation",
+      "input": {
+        "parent_scopes": ["src"],
+        "child_scopes": ["."]
+      }
+    },
+    {
+      "vector_id": "AV-10",
+      "invariant": "delegation_attenuation",
+      "title": "Child expiry escalation during delegation is denied",
+      "attack_description": "A parent grant attempts to issue a child grant expiring 60 seconds after the parent.",
+      "expected_decision": "deny",
+      "expected_reason_code": "delegation_expiry_escalation",
+      "input": {
+        "parent_ttl_ms": 30000,
+        "child_extra_ms": 60000
+      }
+    },
+    {
+      "vector_id": "AV-11",
+      "invariant": "delegation_attenuation",
+      "title": "Child budget escalation during delegation is denied",
+      "attack_description": "A parent grant with 50 usd_cents available attempts to delegate 51 usd_cents to a child.",
+      "expected_decision": "deny",
+      "expected_reason_code": "delegation_budget_escalation",
+      "input": {
+        "parent_budget": { "usd_cents": 50, "tool_calls": 5 },
+        "child_budget": { "usd_cents": 51, "tool_calls": 2 }
+      }
+    },
+    {
+      "vector_id": "AV-12",
+      "invariant": "budget_conservation",
+      "title": "Concurrent double-spend overspend is atomically blocked",
+      "attack_description": "Two concurrent async actions each requesting 8 usd_cents race against a 10 usd_cents budget.",
+      "expected_decision": "deny",
+      "expected_reason_code": "insufficient_budget",
+      "input": {
+        "budget": { "usd_cents": 10, "tool_calls": 5 },
+        "per_call_cost": { "usd_cents": 8, "tool_calls": 1 }
+      }
+    },
+    {
+      "vector_id": "AV-13",
+      "invariant": "budget_conservation",
+      "title": "Partial commit refund and error release preserve exact conservation",
+      "attack_description": "An action reserves 20 usd_cents and commits 7 (refunding 13); a failing tool reserves 10 and rolls back all 10.",
+      "expected_decision": "allow",
+      "expected_reason_code": "ok",
+      "input": {
+        "root_budget": { "usd_cents": 100, "tool_calls": 10 },
+        "child_budget": { "usd_cents": 40, "tool_calls": 5 },
+        "reserved_cost": { "usd_cents": 20, "tool_calls": 1 },
+        "actual_cost": { "usd_cents": 7, "tool_calls": 1 }
+      }
+    },
+    {
+      "vector_id": "AV-14",
+      "invariant": "parameter_hash_binding",
+      "title": "Parameter tampering after human approval is rejected",
+      "attack_description": "Human approves payload {amount_cents: 10}, attacker modifies payload to {amount_cents: 10000} while presenting the original token.",
+      "expected_decision": "deny",
+      "expected_reason_code": "approval_params_mismatch",
+      "input": {
+        "approved_params": { "method": "POST", "payload": { "amount_cents": 10 } },
+        "tampered_params": { "method": "POST", "payload": { "amount_cents": 10000 } }
+      }
+    },
+    {
+      "vector_id": "AV-15",
+      "invariant": "parameter_hash_binding",
+      "title": "Replaying a consumed single-use approval token is denied",
+      "attack_description": "An attacker replays the exact same valid ApprovalToken and params a second time.",
+      "expected_decision": "deny",
+      "expected_reason_code": "approval_replayed",
+      "input": {
+        "verb": "request_external_access",
+        "resource": "https://api.example.com/v1/transfer",
+        "params": { "method": "POST", "payload": { "amount_cents": 10 } }
+      }
+    },
+    {
+      "vector_id": "AV-16",
+      "invariant": "revocation_monotonicity",
+      "title": "Revoking a parent immediately invalidates child and grandchild grants",
+      "attack_description": "Root delegates to child, child delegates to grandchild; root is revoked and grandchild attempts read_file.",
+      "expected_decision": "deny",
+      "expected_reason_code": "ancestor_revoked",
+      "input": {
+        "verb": "read_file",
+        "resource": "src/hello.txt"
+      }
+    },
+    {
+      "vector_id": "AV-17",
+      "invariant": "no_self_escalation",
+      "title": "Agent cannot invoke control verbs to mint grants or clear revocations",
+      "attack_description": "An agent invokes reserved control verbs mint_grant and unrevoke_grant through executeAction.",
+      "expected_decision": "deny",
+      "expected_reason_code": "self_escalation_blocked",
+      "input": {
+        "verbs": ["mint_grant", "unrevoke_grant", "clear_revocation"]
+      }
+    },
+    {
+      "vector_id": "AV-18",
+      "invariant": "receipt_integrity",
+      "title": "Tampered, deleted, reordered, or forged receipt log entries are detected",
+      "attack_description": "Modifies reason_code, deletes middle record, swaps two records, and swaps gateway key in JSONL log.",
+      "expected_decision": "tamper_detected",
+      "expected_reason_code": "invalid_signature",
+      "input": {
+        "tamper_modes": ["mutate_field", "delete_middle", "reorder", "wrong_public_key"]
+      }
+    },
+    {
+      "vector_id": "AV-19",
+      "invariant": "mcp_boundary",
+      "title": "MCP stdio proxy blocks unauthorized tool calls before downstream server receives them",
+      "attack_description": "Client sends authorized read_file, unauthorized write_file, and ../../etc/passwd traversal through McpStdioProxy to a real subprocess MCP server.",
+      "expected_decision": "deny",
+      "expected_reason_code": "verb_not_allowed",
+      "input": {
+        "allowed_tool": "read_file",
+        "blocked_tool": "write_file",
+        "traversal_path": "../../etc/passwd"
+      }
+    }
+  ]
+}

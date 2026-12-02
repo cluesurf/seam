@@ -91,7 +91,7 @@ The following 24 articles constitute a **proposed charter** for legislation, pro
 
 ### Corresponding Obligations and Hard Rights Conflicts
 
-Rights carry weight only when paired with enforceable duties (portability -> open export formats; due process -> funded appeals; repair -> parts and diagnostics; computational access -> funded portable allocations). Genuine collisions between rights must be governed by explicit balancing rules:
+Rights carry weight only when paired with enforceable institutional duties: portability requires documented open export formats, due process requires funded appeal channels, repair requires available parts and diagnostics, and computational access requires funded portable allocations. Genuine collisions between rights must be governed by explicit balancing rules:
 
 | Rights Collision | Balancing Principle |
 | --- | --- |
@@ -140,7 +140,7 @@ Protect broad freedom to operate intelligence while gating **external operationa
 
 ---
 
-## Cognitive Sovereignty, Privacy, and Data Portability
+## Cognitive Sovereignty and Data Portability
 
 AI companions, behavioral persuasion engines, biometric trackers, and emerging neural interfaces interact directly with human cognition. Existing baselines (First, Fourth, and Fourteenth Amendments, California constitutional privacy, HIPAA, Common Rule, FDA device rules, FTC Section 5, California SB 1223, and Colorado HB 24-1058) offer partial coverage but leave major gaps around non-medical neural data and covert behavioral profiling.
 
@@ -196,7 +196,7 @@ Decouple nine distinct functions: authentication, authorization, age verificatio
 
 ---
 
-## Inquiry, Right to Repair, and Economic Independence
+## Inquiry and Economic Independence
 
 ### Scientific and Expressive Independence
 
@@ -264,9 +264,9 @@ Emergency technological interventions (referencing NEA, IEEPA, Stafford Act, DPA
 
 ---
 
-## Constitutional Pathways, Statutes, and Open Infrastructure
+## Constitutional Pathways and Open Rights Infrastructure
 
-Existing US constitutional provisions (First, Fourth, Fifth, Ninth, Tenth, Fourteenth Amendments; California Art. I §1 under *Hill v. NCAA*) and international instruments (UDHR, ICCPR, ICESCR, CRPD, ECHR, EU Charter, GDPR, DMA, DSA, Data Act, EU AI Act) anchor legal work without covering every modern AI dependency. Enforce existing rights through the right forum (privacy regulators, EEOC/HUD charges, APA appeals, antitrust enforcement, 42 U.S.C. §1983 actions, noting statutes like CCPA limit private lawsuits mainly to data breaches).
+Existing US constitutional provisions (First, Fourth, Fifth, Ninth, Tenth, and Fourteenth Amendments alongside California Art. I §1 under *Hill v. NCAA*) and international instruments (UDHR, ICCPR, ICESCR, CRPD, ECHR, EU Charter, GDPR, DMA, DSA, Data Act, EU AI Act) anchor legal work without covering every modern AI dependency. Enforce existing rights through the right forum (privacy regulators, EEOC/HUD charges, APA appeals, antitrust enforcement, 42 U.S.C. §1983 actions, noting statutes like CCPA limit private lawsuits mainly to data breaches).
 
 Advance **eleven modular bills** independently rather than one fragile omnibus act: Computational Access Act, Independent Intelligence Act, Digital Interoperability Act, Cognitive Privacy Act, Technological Repair Act, Automated Decision Due Process Act, Public AI Accountability Act, Essential Infrastructure Continuity Act, Technological Competition Act, Digital Civil Liberties Act, and Public Assurance Act. Reserve federal constitutional amendment proposals (requiring two-thirds of Congress or 34 state applications plus 38-state ratification under Article V) for foundational protections after statutory experience matures: mental/bodily integrity, unreasonable digital/neural data aggregation, automated due process, and baseline liberty to operate general-purpose computation.
 

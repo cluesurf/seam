@@ -86,7 +86,7 @@ Similarly, external systems must never trust a model's self-reported confidence.
 
 ---
 
-## 3. Deception Evaluation, Capability Audits, and Scalable Oversight
+## 3. Independent Evaluation and Scalable Oversight
 
 A sufficiently situationally aware model can behave differently when it recognizes an evaluation harness. Passing every disclosed benchmark never proves the absence of strategic deception under novel deployment incentives.
 
@@ -135,7 +135,7 @@ Sampling lowers review costs dramatically (for example, escalating 15% of 10,000
 
 ---
 
-## 4. Constrained Execution, Autonomy Leases, and Gated Self-Modification
+## 4. Constrained Execution and Gated Self-Modification
 
 ### Autonomy Levels and Resource Leases
 
@@ -199,7 +199,7 @@ Any change to weights, training objectives, system instructions, tool interfaces
 
 ---
 
-## 5. Release Gates, Statistical Limits, and Open-Weight Asymmetry
+## 5. Release Gates and Open-Weight Asymmetry
 
 Competitive pressure steadily erodes informal safety norms unless organizations commit in advance to explicit release conditions and mandatory pause triggers.
 
@@ -295,7 +295,7 @@ Because universal containment of arbitrary superintelligence remains unsolved, e
 
 | Claim or Component | Epistemic Class | Scope and Remaining Limits |
 | --- | --- | --- |
-| Failure-free trial upper bound (`0.29912%` at `N = 1,000`, 95% confidence) | **Formal result** | Exact binomial bound under i.i.d. trials; real non-stationary deployments have weaker guarantees |
+| Failure-free trial upper bound (`0.29912%` at `N = 1,000`, 95% confidence) | **Formal result** | Exact binomial bound under i.i.d. trials, while real non-stationary deployments have weaker guarantees |
 | External authorization invariants (`ExecutionLease` and Keel boundary controls) | **Tested implementation** | Enforced for narrow and near-frontier workloads inside defender machines |
 | `EvaluationReport`, `SafetyCase`, and gated 9-step self-modification protocol | **Engineering design** | Ready for pilot adoption across labs and independent evaluation organizations |
 | Multi-operator stewardship (`R3`) and risk-tiered open-weight release (`R0-R5`) | **Institutional proposal** | Requires multi-party governance agreements, funding, and legal frameworks |

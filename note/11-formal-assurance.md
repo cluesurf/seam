@@ -11,21 +11,21 @@ AI accelerates the generation of complex software, financial contracts, and rese
 A mathematical proof over an abstract state machine protects a deployed system only when every link from specification to physical execution holds. Consider an AI-assisted industrial or financial controller:
 
 ```text
-  [1. Physical / Domain Model]    Does the mathematical model reflect reality?
+  [1. Physical / Domain Model]    Mathematical model matches observed reality
                |
-  [2. Safety Specification]       Does the formal property capture real harm?
+  [2. Safety Specification]       Formal property captures actual hazard bounds
                |
-  [3. Algorithm & Logic Proof]    Does the abstract algorithm preserve the invariant?
+  [3. Algorithm & Logic Proof]    Abstract algorithm preserves safety invariant
                |
-  [4. Implementation Refinement]  Does production code match the proved algorithm?
+  [4. Implementation Refinement]  Production code refines proved algorithm
                |
-  [5. Compiler & Runtime]         Does machine code preserve source semantics?
+  [5. Compiler & Runtime]         Machine code preserves source semantics
                |
-  [6. OS & Isolation Kernel]      Does the host enforce memory and process bounds?
+  [6. OS & Isolation Kernel]      Host enforces memory and process boundaries
                |
-  [7. Hardware & Silicon]         Does the processor execute instructions faithfully?
+  [7. Hardware & Silicon]         Processor executes instructions faithfully
                |
-  [8. Deployment & Maintenance]   Does live config match the audited build digest?
+  [8. Deployment & Maintenance]   Live configuration matches audited build digest
 ```
 
 A break in any single link invalidates real-world safety even when the layer-3 theorem compiles cleanly.
@@ -50,7 +50,7 @@ Every individual property receives its own assurance level. A system can stand a
 | `V7` | Integrated formal, cryptographic, and empirical physical validation |
 | `V8` | Continuously maintained lifecycle assurance with automated invalidation on change |
 
-Verification effort scales with consequence: very high priority for AI agent authorization, financial settlement, cryptography, critical infrastructure protocols, and industrial safety controllers; selective or optional for ordinary user interfaces and exploratory tools.
+Verification effort scales with consequence. AI agent authorization, financial settlement, cryptography, critical infrastructure protocols, and industrial safety controllers demand very high priority, whereas ordinary user interfaces and exploratory tools remain selective or optional.
 
 ---
 
@@ -132,7 +132,7 @@ Formal assurance acknowledges permanent theoretical boundaries:
 
 ---
 
-## 4. Formal Propositions Across Software, Systems, and Science
+## 4. Domain Verification Propositions
 
 ### Unified Keel Security and Resource Propositions
 
@@ -183,7 +183,7 @@ ResourceInvariant == TotalUsed <= Capacity
 ====
 ```
 
-### Software Refinement, Hardware, Robotics, Finance, Science, and Bounded Law
+### Cross-Domain Assurance Patterns
 
 - **TypeScript assurance partitioning:** Keep React UIs and analytics in conventional TypeScript while isolating critical authorization logic, exact integer financial math (`b1' + b2' = b1 + b2`), and concurrent reservations into narrow, formally specified modules verified via differential trace testing.
 - **OS and silicon scope:** Even a formally verified microkernel (`seL4`) or compiler (`CompCert`) does not verify arbitrary device drivers, third-party user apps, operator misconfigurations, or microarchitectural side channels. High-assurance nodes isolate small authorization and key-custody services rather than demanding verified kernels for every workload.
@@ -266,11 +266,11 @@ export interface VerifierAdapter {
 
 | Claim or Component | Epistemic Class | Scope and Remaining Limits |
 | --- | --- | --- |
-| Keel Lean 4 authorization proofs under zero-axiom `#print axioms` audit | **Formal result** | Proven over the abstract kernel model; zero `sorryAx`, zero `native_decide`, zero custom axioms |
-| Differential conformance testing between Lean model and TypeScript gateway | **Tested implementation** | Catches state-machine divergence across randomized and adversarial traces; does not verify the JS engine or OS |
+| Keel Lean 4 authorization proofs under zero-axiom `#print axioms` audit | **Formal result** | Proven over the abstract kernel model with zero `sorryAx`, zero `native_decide`, and zero custom axioms |
+| Differential conformance testing between Lean model and TypeScript gateway | **Tested implementation** | Catches state-machine divergence across randomized and adversarial traces without verifying the JS engine or OS |
 | Existing high-assurance foundations (Lean 4, TLA+, seL4, CompCert, OpenTitan, Sigstore) | **Tested implementation** | Mature independent ecosystems with documented assumptions and supported hardware targets |
 | Content-addressed Open Assurance Registry and isolated `VerifierAdapter` workers | **Engineering design** | Specified schema and PostgreSQL/object-storage architecture ready for Lean + TLA+ pilot build |
 | Technology-neutral procurement clauses and public assurance funding programs | **Institutional proposal** | Requires agency pilots, legal review, and multi-stakeholder governance |
 | Verifying arbitrary frontier neural networks over open-ended language | **Open problem** | Current exact and bound-propagation tools scale to small controllers, not frontier LLMs |
 | Bridging formal models to unmodeled physical wear, sensor drift, and silicon side channels | **Open problem** | Requires continuous physical validation, hardware monitoring, and engineering margins |
-| Formalizing open-textured legal standards (reasonableness, equity, judicial discretion) | **Explicit deferral** | Intentionally excluded from automated code; reserved for accountable human adjudication and appeal |
+| Formalizing open-textured legal standards (reasonableness, equity, judicial discretion) | **Explicit deferral** | Intentionally excluded from automated code and reserved for accountable human adjudication and appeal |

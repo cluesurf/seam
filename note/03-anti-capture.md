@@ -130,7 +130,7 @@ Provide shared public testing facilities, open compliance toolkits, and standard
 
 ### Revolving-Door Conflict Controls
 
-Movement between industry, academia, and government transfers technical skill, but unmonitored financial ties bias official judgment. Under US law (including 18 U.S.C. §208 financial conflicts, 18 U.S.C. §207 post-employment restrictions, and FAR procurement integrity rules), institutions should enforce ten controls: initial, periodic, and event-triggered financial disclosures; mandatory recusal; independent replacement assignment; lawful divestiture where required; statutory cooling-off periods; documented waiver review; independent assignment monitoring; and dispute appeals.
+Movement between industry, academia, and government transfers technical skill, yet unmonitored financial ties bias official judgment. Under US law (including 18 U.S.C. §208 financial conflicts, 18 U.S.C. §207 post-employment restrictions, and FAR procurement integrity rules), institutions should enforce ten controls: initial, periodic, and event-triggered financial disclosures, mandatory recusal, independent replacement assignment, lawful divestiture where required, statutory cooling-off periods, documented waiver review, independent assignment monitoring, and dispute appeals.
 
 Automated conflict screening software checks each assigned evaluator or contracting officer against restricted disclosure tables, routes any potential match to an independent ethics officer, and logs the final clearance or recusal without making automated accusations.
 
@@ -206,7 +206,7 @@ Never publish personal citizen data, sensitive credentials, or low-entropy docum
 
 ---
 
-## Whistleblowers, Bounded Emergencies, and Appeals
+## Whistleblowers and Bounded Emergency Powers
 
 ### Protected Whistleblower Architecture
 
@@ -248,14 +248,14 @@ Prevent evaluator capture through **pooled evaluation fees, random or rotating l
 
 Apparent multi-organization governance collapses if hidden dependencies remain shared. Audit every supposedly independent body across eight dimensions:
 
-1. **Financial:** Who supplies or can withhold its operating budget?
-2. **Personnel:** Who appoints, promotes, or removes its leadership?
-3. **Technical:** Who controls its compute, software stack, and keys?
-4. **Legal:** What statute or charter secures its mandate?
-5. **Informational:** Can it gather evidence without the audited target's permission?
-6. **Operational:** Can a single provider cut off its ability to function?
-7. **Physical:** Who owns or leases its hardware and facilities?
-8. **Judicial:** Which external tribunal can enforce its access or overturn abuses?
+1. **Financial:** Verify which parties supply or can withhold the operating budget.
+2. **Personnel:** Verify which bodies appoint, promote, or remove leadership.
+3. **Technical:** Verify who controls compute clusters, software stacks, and signing keys.
+4. **Legal:** Verify the exact statute or charter securing institutional authority.
+5. **Informational:** Verify whether auditors can gather evidence without target permission.
+6. **Operational:** Verify whether any single vendor can halt daily operations.
+7. **Physical:** Verify who owns or leases facilities and hardware assets.
+8. **Judicial:** Verify which external tribunal can enforce access or overturn abuses.
 
 Apply the same discipline to standards bodies (remote accessible participation, royalty-free IP policies, technology-neutral performance specs, logged dissenting objections, and **at least two independent working implementations** before declaring a standard mature) and to nonprofits (stress-testing donor withdrawal reserves: losing a 35% donor on a $200,000/month burn with $1.2M in reserves creates a $70,000/month shortfall and 17.1 months of runway to adjust without yielding to donor demands).
 
