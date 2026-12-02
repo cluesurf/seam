@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://cluesurf.github.io/keel/spec/schema/evidence-record.schema.json",
+  "$id": "https://cluesurf.github.io/keel/rule/schema/evidence-record.schema.json",
   "title": "EvidenceRecord",
   "description": "An append-only, Ed25519-signed, SHA-256 hash-chained receipt emitted for every authorization decision and lifecycle transition.",
   "type": "object",

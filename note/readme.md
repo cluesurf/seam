@@ -7,7 +7,7 @@ A complete open-source reference architecture for separating AI intelligence fro
 | If you have... | Read |
 | --- | --- |
 | **5 minutes** | [overview.md](overview.md) |
-| **20 minutes (skeptical engineer)** | [overview.md](overview.md) -> [gaps-and-fixes.md](gaps-and-fixes.md) -> [08-agent-security.md](08-agent-security.md) -> [../spec/protocol.md](../spec/protocol.md) |
+| **20 minutes (skeptical engineer)** | [overview.md](overview.md) -> [gaps-and-fixes.md](gaps-and-fixes.md) -> [08-agent-security.md](08-agent-security.md) -> [../rule/protocol.md](../rule/protocol.md) |
 | **30 minutes (policy or institutional lead)** | [overview.md](overview.md) -> [solution-space.md](solution-space.md) -> [01-institutions.md](01-institutions.md) -> [02-government-and-law.md](02-government-and-law.md) -> [03-anti-capture.md](03-anti-capture.md) |
 | **Deep study** | Read chapters `01` through `15` in order. Each chapter states its mechanisms, concrete schemas, failure modes, and unresolved boundaries. |
 

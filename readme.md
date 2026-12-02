@@ -20,9 +20,9 @@ An open architecture, formal specification, and zero-dependency TypeScript + Lea
   [Overview](note/overview.md) ·
   [Gaps and Fixes](note/gaps-and-fixes.md) ·
   [Solution Space](note/solution-space.md)
-- **Protocol specification:** [`spec/protocol.md`](spec/protocol.md) ·
-  [JSON Schemas](spec/schema/) ·
-  [Adversarial Vectors](spec/vectors/)
+- **Protocol specification:** [`rule/protocol.md`](rule/protocol.md) ·
+  [JSON Schemas](rule/schema/) ·
+  [Adversarial Vectors](rule/vectors/)
 - **Working MVP:** [`code/`](code/) (local capability proxy, atomic budget ledger, MCP stdio wrapper, hash-chained receipts, CLI)
 - **Formal kernel:** [`code/proof/`](code/proof/) (pure Lean 4 proofs of all six base security invariants, zero `sorry`, zero custom axioms)
 
@@ -140,7 +140,7 @@ Every chapter documents concrete schemas, mechanisms, failure scenarios, and exp
 | [13 International](note/13-international.md) | Supply-chain concentration metrics, S0–S8 cooperation ladder without global monopoly |
 | [14 Coordination](note/14-coordination.md) | Progressive public clarity, nine-class epistemic labeling, anti-cult movement design |
 | [15 Roadmap](note/15-roadmap.md) | Standalone-value sequencing, 30-day to 20-year horizons, explicit deferrals |
-| [Protocol Spec](spec/protocol.md) | Normative Machine Authorization Protocol v0.1, wire formats, MCP binding |
+| [Protocol Spec](rule/protocol.md) | Normative Machine Authorization Protocol v0.1, wire formats, MCP binding |
 
 ## Repository Layout
 
@@ -149,7 +149,7 @@ keel/
   code/          Zero-dependency TypeScript gateway, ledger, receipts, MCP proxy, CLI
     proof/       Pure Lean 4.35.0 formal verification kernel (zero sorry, zero custom axioms)
   note/          Complete 15-chapter architecture library, gap audit, solution-space map
-  spec/          Machine Authorization Protocol v0.1, JSON Schemas, adversarial test vectors
+  rule/          Machine Authorization Protocol v0.1, JSON Schemas, adversarial test vectors
   test/          Unit, concurrency, receipt-chain, and adversarial test suites
 ```
 

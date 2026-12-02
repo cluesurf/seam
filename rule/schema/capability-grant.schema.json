@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://cluesurf.github.io/keel/spec/schema/capability-grant.schema.json",
+  "$id": "https://cluesurf.github.io/keel/rule/schema/capability-grant.schema.json",
   "title": "CapabilityGrant",
   "description": "A signed, time-bounded, resource-bounded authority token for a single task or attenuated delegated subtask.",
   "type": "object",

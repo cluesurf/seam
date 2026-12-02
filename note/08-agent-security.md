@@ -152,7 +152,7 @@ Keel explicitly rejects any compulsory global registry of AI agents or individua
 
 ---
 
-## 4. Scoped Capabilities, Attenuation, and Atomic Budgets
+## 4. Scoped Capabilities and Atomic Budgets
 
 Coarse role-based permissions (`developer`, `admin`, `accountant`) expose thousands of unrelated endpoints to prompt injection. Keel replaces ambient roles with signed, short-lived `CapabilityGrant` objects referencing a restricted, mechanically checkable constraint language (avoiding arbitrary executable code inside policies so attenuation remains decidable).
 
@@ -255,7 +255,7 @@ export interface ApprovalToken {
 
 ---
 
-## 6. Isolated Runtimes, Tools, and Ten-Step Execution Lifecycle
+## 6. Isolated Runtimes and Execution Lifecycle
 
 Agent code, generated scripts, downloaded dependencies, and retrieved documents run inside untrusted sandboxes. Control planes may be written in TypeScript, while OS and kernel isolation relies on dedicated native boundaries rather than JavaScript wrappers.
 
@@ -327,7 +327,7 @@ export interface ActionReceipt {
 }
 ```
 
-### Financial, Physical, Memory, and Multi-Agent Boundaries
+### Domain Execution Boundaries
 
 - **Financial controls (`PaymentProposal`):** Store all currency amounts as exact integer minor units. Enforce per-transaction caps, authoritative daily and lifetime ledgers, beneficiary allowlists, prohibition of unapproved recurring obligations or credit lines, and reconciliation with existing payment processors or corporate treasuries.
 - **Physical machinery (`PhysicalTaskProposal`):** AI planners select bounded validated tasks referencing pre-engineered operating profiles. Qualified motion controllers, PLCs, and independent hardware functional safety systems (ISO 12100, ISO 13849, ISO 10218, IEC 61508, ISA/IEC 62443) enforce speed, force, and emergency stops without depending on AI software liveness.
@@ -337,7 +337,7 @@ export interface ActionReceipt {
 
 ---
 
-## 7. Incident Response, Testing, and Proportionate Governance
+## 7. Incident Response and Proportionate Governance
 
 ### Severity Tiers and Six-Stage Containment
 
@@ -367,11 +367,11 @@ Regulatory adoption should remain strictly risk-proportionate: ordinary local mo
 
 | Claim or Component | Epistemic Class | Scope and Remaining Limits |
 | --- | --- | --- |
-| Six authorization invariants (attenuation, conservation, revocation, digest binding) | **Formal result** | Machine-checked in Lean 4 over the abstract kernel model; conditional on OS/runtime TCB |
+| Six authorization invariants (attenuation, conservation, revocation, digest binding) | **Formal result** | Machine-checked in Lean 4 over the abstract kernel model, conditional on OS and runtime TCB |
 | Local capability gateway, Ed25519 signing, atomic ledger, MCP proxy, receipt chain | **Tested implementation** | Verified by automated unit, concurrency, and adversarial test vectors |
-| Federated multi-organization trust domains and production PostgreSQL control plane | **Engineering design** | Specified here and in `spec/protocol.md`; requires independent multi-vendor deployments |
+| Federated multi-organization trust domains and production PostgreSQL control plane | **Engineering design** | Specified here and in `spec/protocol.md`, requiring independent multi-vendor deployments |
 | Risk-proportionate procurement and statutory authorization mandates | **Institutional proposal** | Requires standards-body alignment, public procurement pilots, and legal review |
 | Semantic verification of arbitrary natural-language intent | **Open problem** | Rules verify structured parameters, not every subtle real-world meaning of text |
-| Covert information channels and compositional multi-step harm | **Open problem** | Fine-grained free-text information-flow tracking remains incomplete; domain partitioning is needed |
+| Covert information channels and compositional multi-step harm | **Open problem** | Fine-grained free-text information-flow tracking remains incomplete, making domain partitioning necessary |
 | Persuasion against human approvers despite structured UI | **Open problem** | Gateway-rendered diffs and cooling-off windows reduce manipulation but cannot eliminate human error |
-| Attacker-owned private hardware and arbitrary superintelligence | **Open problem** | Outside Boundary A; addressed through target defense ([09-immune-system.md](09-immune-system.md)) and frontier controls ([10-frontier-safety.md](10-frontier-safety.md)) |
+| Attacker-owned private hardware and arbitrary superintelligence | **Open problem** | Outside Boundary A, addressed through target defense ([09-immune-system.md](09-immune-system.md)) and frontier controls ([10-frontier-safety.md](10-frontier-safety.md)) |

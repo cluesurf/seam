@@ -108,7 +108,7 @@ Technological rights operate simultaneously as legal duties, architectural defau
 
 Every early project must deliver immediate practical utility before any downstream layer exists:
 
-1. **First (Days 1–90):** Open machine authorization protocol (`spec/protocol.md`), zero-dependency local gateway (`code/`), pure Lean 4 formal kernel (`code/proof/`), differential conformance tests, and public architecture library (`note/`).
+1. **First (Days 1–90):** Open machine authorization protocol (`rule/protocol.md`), zero-dependency local gateway (`code/`), pure Lean 4 formal kernel (`code/proof/`), differential conformance tests, and public architecture library (`note/`).
 2. **Next (Months 3–12):** Open Assurance Registry, public-sector procurement acceptance tests, local agent/MCP ecosystem integrations, and independent peer working groups.
 3. **Later (Years 1–20):** Federated compute cooperatives, regional modular manufacturing, cooperative ownership pilots, statutory modules, and international accredited evaluation reciprocity.
 

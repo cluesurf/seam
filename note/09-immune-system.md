@@ -177,13 +177,13 @@ An illustrative regional center staffed by 12 specialists (security director, fo
 
 ---
 
-## 5. Supply-Chain, Physical, Biological, and Epistemic Defense
+## 5. Multi-Domain Infrastructure Defense
 
 Defending against Boundary B adversaries requires hardening every physical and digital substrate they might target.
 
 ### Software Supply-Chain Integrity
 
-A ten-stage lifecycle binds deployed code to verifiable provenance using `SLSA`, `in-toto`, `Sigstore`, `Rekor`, `SPDX`/`CycloneDX` SBOMs, `OSV`, and reproducible builds: authenticated source -> reviewed diffs -> pinned dependencies -> isolated build -> SBOM -> signed provenance -> independent verification -> authorized deployment -> continuous advisory matching -> rapid remediation. Signatures establish build provenance and integrity under stated key assumptions; they never prove code is bug-free, making memory-safe languages, fuzzing, and public-interest maintenance funding for critical volunteer libraries indispensable.
+A ten-stage lifecycle binds deployed code to verifiable provenance using `SLSA`, `in-toto`, `Sigstore`, `Rekor`, `SPDX`/`CycloneDX` SBOMs, `OSV`, and reproducible builds: authenticated source -> reviewed diffs -> pinned dependencies -> isolated build -> SBOM -> signed provenance -> independent verification -> authorized deployment -> continuous advisory matching -> rapid remediation. Signatures establish build provenance and integrity under stated key assumptions, though they never prove code is bug-free. Memory-safe languages, fuzzing, and public-interest maintenance funding for critical volunteer libraries remain indispensable.
 
 ### Critical Infrastructure and Physical Resilience
 
@@ -201,10 +201,10 @@ Biological hazards propagate independently of digital networks, so software gate
 - Accredited laboratory confirmation, biosafety controls, clinical reporting, wastewater/environmental surveillance, medical countermeasure stockpiles, and healthcare surge capacity coordinated through existing public-health agencies (CDC, HHS ASPR, BARDA, state/county health departments, WHO).
 - Strict legal and technical firewalling of public-health data from law enforcement, advertising, employment, and political profiling so disease surveillance never mutates into universal population tracking.
 
-### Scientific Verification, Provenance, Financial, and Robotics Safeguards
+### Epistemic and Sector Safeguards
 
 - **Scientific verification (`R0-R7`):** AI lowers the cost of generating plausible-looking false claims, so society must lower the cost of verification via open artifact archives (Zenodo, RO-Crate, Software Heritage), reproducible compute pipelines (Nix, Nextflow, CWL), formal proofs (Lean, Rocq, Isabelle), and **independent replication markets** that pay evaluators identically whether a claim confirms or fails.
-- **Information provenance:** Separate five distinct questions: publisher identity (signatures), integrity (digests), time (RFC 3161 timestamps), lineage (`C2PA`, `W3C PROV`), and factual truth (independent investigation). Protect unsigned, anonymous, and pseudonymous speech as lawful defaults; never require authenticity certificates to speak publicly.
+- **Information provenance:** Separate five distinct questions: publisher identity (signatures), integrity (digests), time (RFC 3161 timestamps), lineage (`C2PA`, `W3C PROV`), and factual truth (independent investigation). Protect unsigned, anonymous, and pseudonymous speech as lawful defaults, and never require authenticity certificates to speak publicly.
 - **Financial resilience:** Combine local Keel payment authorization with inter-institutional reconciliation and consumer dispute channels while banning opaque shared algorithmic blacklists that lock individuals out of banking without due process.
 - **Robotics safety coordination (`PhysicalSafetyIncident`):** Distribute signed manufacturer safety bulletins and recall notices across operators so each owner updates local safety controllers under ISO 10218 / IEC 61508 without exposing remote control channels into field machinery.
 
@@ -244,9 +244,9 @@ A defensive network that tracks only blocked attacks systematically drifts towar
 
 | Claim or Component | Epistemic Class | Scope and Remaining Limits |
 | --- | --- | --- |
-| Base-rate false-positive scaling (9.0% PPV at 0.1% prevalence, 99%/99% detector) | **Formal result** | Direct consequence of Bayes' theorem; holds whenever true attacks are rare |
+| Base-rate false-positive scaling (9.0% PPV at 0.1% prevalence, 99%/99% detector) | **Formal result** | Direct consequence of Bayes' theorem, holding whenever true attacks are rare |
 | Existing open security tools (STIX/TAXII, Sigstore, SLSA, Wazuh, Zeek, OSV, C2PA) | **Tested implementation** | Production-proven components needing interoperable federation and correction layers |
-| `DefensiveEvent` federation protocol and signed withdrawal workflow | **Engineering design** | Proposed interoperability layer; requires multi-organization pilot validation |
+| `DefensiveEvent` federation protocol and signed withdrawal workflow | **Engineering design** | Proposed interoperability layer requiring multi-organization pilot validation |
 | Regional community security center ($2.6M/yr) and hub ($500K-$1.9M) budgets | **Economic model** | Order-of-magnitude US planning figures sensitive to staffing and site utility work |
 | Defensive Technology Charter and public-sector pilot pathways | **Institutional proposal** | Voluntary governance norm unless enacted via procurement contracts or statutes |
 | Offense-defense asymmetry in novel zero-days and bio-hazards | **Open problem** | Fast detection and patching narrow the window but cannot guarantee zero-loss defense against every novel exploit |
